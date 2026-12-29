@@ -1,5 +1,9 @@
 <div dir="rtl">
 
+<div align="center">
+  <img src="assets/icons/altair.png" alt="لوگوی ادام استور" width="128" height="128" />
+</div>
+
 # ادام استور (Adam Store)
 
 **فروشگاه برنامه ویندوز با رابط فارسی — کشف، نصب، به‌روزرسانی و حذف تمیز برنامه‌ها.**

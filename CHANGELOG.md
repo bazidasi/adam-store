@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Adam Store logo: new Canva-made vintage capital "A" on Rust-orange (#DEA584) square, applied as the app icon (PNG + multi-size ICO) and shown in the Persian README.
+
 ### Fixed
 - Adam Store overscroll bounce is now snappy: edge return response ~503ms -> 190ms, max stretch 36px -> 18px, tracking 0.075 -> 0.05, so scrolling past the top/bottom no longer lingers.
 
