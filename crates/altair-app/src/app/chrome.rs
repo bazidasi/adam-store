@@ -389,11 +389,14 @@ impl AltairApp {
                             .items_center()
                             .justify_start()
                             // TitleBar adds 12px left padding on Windows;
-                            // a 40px centered slot puts the 22px icon's
-                            // center at x=32, exactly on the 64px rail axis.
+                            // a 38px centered slot puts the 22px icon's
+                            // center at x=31: 1px left of the 64px rail
+                            // axis as an optical correction, because the
+                            // logo's bright "A" glyph sits right of the
+                            // squircle's geometric center.
                             .child(
                                 div()
-                                    .w(px(40.0))
+                                    .w(px(38.0))
                                     .flex_shrink_0()
                                     .flex()
                                     .justify_center()
