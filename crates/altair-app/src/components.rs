@@ -297,6 +297,14 @@ impl RenderOnce for SmoothVerticalContainer {
             .child(
                 gpui_kit::base::ScrollBounce::new((self.id, "bounce"), &scroll_handle, scroll_area)
                     .scroll_wheel(false)
+                    // Snappy edge return: gpui-kit's default (~503ms response,
+                    // 36px stretch) felt slow and lingered past the edge.
+                    .motion(
+                        gpui_kit::base::ScrollBounceMotion::default()
+                            .with_tracking(0.05)
+                            .with_response(Duration::from_millis(190))
+                            .with_max_stretch(18.0),
+                    )
                     .enabled(!self.reduced_motion),
             )
             .vertical_scrollbar(&scroll_handle)

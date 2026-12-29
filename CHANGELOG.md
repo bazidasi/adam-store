@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Adam Store overscroll bounce is now snappy: edge return response ~503ms -> 190ms, max stretch 36px -> 18px, tracking 0.075 -> 0.05, so scrolling past the top/bottom no longer lingers.
+
 ### Changed
 - Adam Store Discover dashboard now follows the Microsoft Store layout: a large rotating hero event card (featured Starter Pack with carousel dots underneath) on the left, a wide next-pack promo card plus two small real-app promo cards on the right, a category pills row under the hero (moved out of the sticky header), and must-have collection sections as unified panels with title chevrons and View-all actions. Sidebar, header, hero, promo and section cards share one surface colour and text stays fully neutral.
 
