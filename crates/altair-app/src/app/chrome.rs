@@ -204,6 +204,9 @@ impl AltairApp {
             .collapsible(true)
             // Adam Store: no logo in the rail — the app icon lives at the
             // top-left corner of the header (see render_titlebar).
+            // Adam Store: one single menu (no section groups) so every
+            // rail icon shares identical spacing/alignment; section
+            // labels/gaps in collapsed mode made the rail look messy.
             .child(
                 SidebarGroup::new(self.state.t("nav-section-store")).child(
                     AltairSidebarMenu::new()
@@ -227,12 +230,7 @@ impl AltairApp {
                             Screen::Packs,
                             None,
                             Some("Ctrl+3"),
-                        )),
-                ),
-            )
-            .child(
-                SidebarGroup::new(self.state.t("nav-section-manage")).child(
-                    AltairSidebarMenu::new()
+                        ))
                         .child(nav_item(
                             self.state.t("nav-library"),
                             IconName::FolderOpen,
@@ -253,12 +251,7 @@ impl AltairApp {
                             Screen::Queue,
                             Some(active_queue),
                             Some("Ctrl+7"),
-                        )),
-                ),
-            )
-            .child(
-                SidebarGroup::new(self.state.t("nav-section-system")).child(
-                    AltairSidebarMenu::new()
+                        ))
                         .child(nav_item(
                             self.state.t("nav-startup"),
                             IconName::Rocket,
@@ -307,7 +300,7 @@ impl AltairApp {
                         .gap_2()
                         .child(
                             div()
-                                .w_full()
+                                .w(px(32.0))
                                 .h(px(1.0))
                                 .flex_shrink_0()
                                 .bg(cx.theme().border),
@@ -336,7 +329,6 @@ impl AltairApp {
                         .child(
                             Button::new("sb-github-repo")
                                 .ghost()
-                                .xsmall()
                                 .icon(IconName::Github)
                                 .tooltip("Open Adam Store repository on GitHub")
                                 .on_click(|_, _, cx| {
