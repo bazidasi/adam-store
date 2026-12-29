@@ -7,6 +7,8 @@ use gpui_kit::{App, Hsla, Window, WindowBackgroundAppearance, px, rgb, rgba};
 use std::path::Path;
 
 const BUILTIN_THEMES: &[&str] = &[
+    include_str!("../../../assets/themes/adam-dark.toml"),
+    include_str!("../../../assets/themes/adam-light.toml"),
     include_str!("../../../assets/themes/altair-midnight.toml"),
     include_str!("../../../assets/themes/fluent-mica-dark.toml"),
     include_str!("../../../assets/themes/fluent-mica-light.toml"),

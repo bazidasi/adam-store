@@ -521,7 +521,7 @@ impl AltairApp {
             .iter()
             .find(|t| altair_core::is_custom_local_theme(&t.name))
             .and_then(|t| t.base_theme.clone())
-            .unwrap_or_else(|| "Altair Midnight (OLED)".to_string());
+            .unwrap_or_else(|| "Adam Dark".to_string());
         let _ = std::fs::remove_file(&local_path);
         self.custom_theme_name_input.update(cx, |input, cx| {
             input.set_value(String::new(), window, cx);

@@ -38,7 +38,7 @@ pub(super) fn render_appearance_tab(
     let effective_sync_win = is_custom_active && s.sync_windows_accent;
     let base_label = local_custom_theme
         .and_then(|t| t.base_theme.as_deref())
-        .unwrap_or("Altair Midnight (OLED)")
+        .unwrap_or("Adam Dark")
         .to_string();
 
     v_flex().gap_4().w_full().child(settings_section(

@@ -1,0 +1,21 @@
+name = "Adam Dark"
+mode = "dark"
+backdrop = "mica"
+
+# Adam Store signature dark palette: warm Muse-like neutrals,
+# Persian turquoise (firuzeh) primary, lapis accent. Desaturated
+# for dark surfaces; text pairs meet WCAG AA.
+[colors]
+background = "#161513E6"
+surface = "#1F1D1ACC"
+surface_elevated = "#2A2723D9"
+border = "#FFFFFF14"
+foreground = "#F5F1EA"
+muted_foreground = "#B8B0A4"
+primary = "#2DD4BF"
+primary_foreground = "#04211C"
+accent = "#7C9CF5"
+accent_foreground = "#0B1633"
+success = "#4ADE80"
+warning = "#FBBF24"
+danger = "#F87171"

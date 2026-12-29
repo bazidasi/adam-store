@@ -428,7 +428,7 @@ pub struct AltairSettings {
 impl Default for AltairSettings {
     fn default() -> Self {
         Self {
-            theme_name: "Altair Midnight (OLED)".to_string(),
+            theme_name: "Adam Dark".to_string(),
             backdrop: BackdropMode::Mica,
             sync_windows_accent: false,
             custom_accent_hex: None,

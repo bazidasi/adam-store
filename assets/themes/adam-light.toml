@@ -1,0 +1,21 @@
+name = "Adam Light"
+mode = "light"
+backdrop = "mica"
+
+# Adam Store signature light palette: warm paper neutrals like
+# Muse desktop / Mac App Store, deep firuzeh primary for AA
+# contrast on light surfaces, lapis accent.
+[colors]
+background = "#F7F4EFEB"
+surface = "#FFFFFFD9"
+surface_elevated = "#FFFFFFF2"
+border = "#1C191714"
+foreground = "#1C1917"
+muted_foreground = "#57534E"
+primary = "#0F766E"
+primary_foreground = "#FFFFFF"
+accent = "#2F4FB2"
+accent_foreground = "#FFFFFF"
+success = "#15803D"
+warning = "#B45309"
+danger = "#B91C1C"
