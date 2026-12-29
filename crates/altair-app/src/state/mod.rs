@@ -335,6 +335,7 @@ impl AltairState {
             about_changelog_expanded: false,
             about_libraries_expanded: false,
             syncing_remote_catalog: false,
+            prefetching_icons: false,
             backing_up_now: false,
             uploading_backup_gist: false,
             synthesized_detail_apps: HashMap::new(),

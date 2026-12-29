@@ -618,6 +618,7 @@ pub struct AltairState {
     pub about_changelog_expanded: bool,
     pub about_libraries_expanded: bool,
     pub syncing_remote_catalog: bool,
+    pub prefetching_icons: bool,
     pub backing_up_now: bool,
     pub uploading_backup_gist: bool,
     pub synthesized_detail_apps: HashMap<String, CatalogApp>,

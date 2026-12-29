@@ -176,6 +176,7 @@ impl AltairApp {
                             }
                             app.state.refresh_browse_results();
                             app.state.refresh_discover_cache();
+                            app.prefetch_catalog_icons(cx);
                             app.log_audit(
                                 AuditCategory::System,
                                 AuditLevel::Success,
@@ -387,7 +388,10 @@ impl AltairApp {
     }
 
     pub fn prefetch_catalog_icons(&mut self, cx: &mut Context<Self>) {
-        if !self.state.settings.auto_fetch_icons || !self.state.is_effective_online() {
+        if !self.state.settings.auto_fetch_icons
+            || !self.state.is_effective_online()
+            || self.state.prefetching_icons
+        {
             return;
         }
         let icons_dir = self.state.paths.icons_cache_dir();
@@ -397,41 +401,45 @@ impl AltairApp {
             return;
         }
 
-        let targets: Vec<(String, String)> = self
+        // Every app without a cached icon, each with an ordered fallback chain:
+        // catalog icon -> GitHub owner avatar -> homepage favicon. Previously
+        // only the first 40 apps per launch were attempted and a single failed
+        // or non-PNG source left the card on its monogram forever.
+        let targets: Vec<(String, Vec<String>)> = self
             .state
             .curated_apps
             .iter()
             .filter(|a| !self.state.icon_paths.contains_key(&a.slug))
             .filter_map(|app| {
-                let url = app
-                    .media
-                    .icon
-                    .clone()
-                    .filter(|u| u.starts_with("http"))
-                    .or_else(|| {
-                        app.sources.github_repo.as_deref().and_then(|repo| {
-                            repo.split('/')
-                                .next()
-                                .filter(|o| !o.is_empty())
-                                .map(|owner| format!("https://github.com/{owner}.png?size=128"))
-                        })
-                    })
-                    .or_else(|| {
-                        reqwest::Url::parse(&app.homepage)
-                            .ok()
-                            .and_then(|u| u.host_str().map(str::to_string))
-                            .map(|host| {
-                                format!("https://www.google.com/s2/favicons?domain={host}&sz=128")
-                            })
-                    })?;
-                Some((app.slug.clone(), url))
+                let mut urls: Vec<String> = Vec::new();
+                if let Some(url) = app.media.icon.clone().filter(|u| u.starts_with("http")) {
+                    urls.push(url);
+                }
+                if let Some(owner) = app
+                    .sources
+                    .github_repo
+                    .as_deref()
+                    .and_then(|repo| repo.split('/').next())
+                    .filter(|o| !o.is_empty())
+                {
+                    urls.push(format!("https://github.com/{owner}.png?size=128"));
+                }
+                if let Some(host) = reqwest::Url::parse(&app.homepage)
+                    .ok()
+                    .and_then(|u| u.host_str().map(str::to_string))
+                {
+                    urls.push(format!(
+                        "https://www.google.com/s2/favicons?domain={host}&sz=128"
+                    ));
+                }
+                (!urls.is_empty()).then(|| (app.slug.clone(), urls))
             })
-            .take(40)
             .collect();
 
         if targets.is_empty() {
             return;
         }
+        self.state.prefetching_icons = true;
         let rt = self.state.runtime.clone();
         let http = self.state.http.clone();
         let (tx, mut rx) = mpsc::unbounded_channel::<(String, std::path::PathBuf)>();
@@ -440,7 +448,7 @@ impl AltairApp {
             let _ = std::fs::create_dir_all(&icons_dir);
             let sem = std::sync::Arc::new(tokio::sync::Semaphore::new(6));
             let mut handles = Vec::with_capacity(targets.len());
-            for (slug, url) in targets {
+            for (slug, urls) in targets {
                 let permit = sem.clone();
                 let http = http.clone();
                 let icons_dir = icons_dir.clone();
@@ -449,38 +457,42 @@ impl AltairApp {
                     let Ok(_guard) = permit.acquire().await else {
                         return;
                     };
-                    let Some(safe_url) = crate::media::validate_remote_fetch_url(&url, false)
-                    else {
-                        return;
-                    };
-                    let Ok(resp) = http.get(&safe_url).send().await else {
-                        return;
-                    };
-                    if !resp.status().is_success() {
+                    if slug.is_empty()
+                        || slug == "."
+                        || slug == ".."
+                        || slug.contains(['/', '\\', '\0'])
+                        || slug.contains("..")
+                    {
                         return;
                     }
-                    let Some(bytes) = read_bounded_bytes(resp, 512 * 1024).await else {
-                        return;
-                    };
-                    // Validate PNG magic header + pixel bounds before persisting for safe GPUI rendering.
-                    let dims_ok =
-                        crate::media::image_dimensions_from_bytes(&bytes).is_some_and(|(w, h)| {
-                            w > 0
-                                && h > 0
-                                && w <= crate::media::MAX_REMOTE_IMAGE_DIM
-                                && h <= crate::media::MAX_REMOTE_IMAGE_DIM
-                        });
-                    if bytes.starts_with(b"\x89PNG\r\n\x1a\n")
-                        && dims_ok
-                        && !slug.is_empty()
-                        && slug != "."
-                        && slug != ".."
-                        && !slug.contains(['/', '\\', '\0'])
-                        && !slug.contains("..")
-                    {
-                        let dest = icons_dir.join(format!("{slug}.png"));
-                        if std::fs::write(&dest, &bytes).is_ok() {
-                            let _ = tx.send((slug, dest));
+                    for url in urls {
+                        let Some(safe_url) = crate::media::validate_remote_fetch_url(&url, false)
+                        else {
+                            continue;
+                        };
+                        let Ok(resp) = http.get(&safe_url).send().await else {
+                            continue;
+                        };
+                        if !resp.status().is_success() {
+                            continue;
+                        }
+                        let Some(bytes) = read_bounded_bytes(resp, 512 * 1024).await else {
+                            continue;
+                        };
+                        // Validate PNG magic header + pixel bounds before persisting for safe GPUI rendering.
+                        let dims_ok = crate::media::image_dimensions_from_bytes(&bytes)
+                            .is_some_and(|(w, h)| {
+                                w > 0
+                                    && h > 0
+                                    && w <= crate::media::MAX_REMOTE_IMAGE_DIM
+                                    && h <= crate::media::MAX_REMOTE_IMAGE_DIM
+                            });
+                        if bytes.starts_with(b"\x89PNG\r\n\x1a\n") && dims_ok {
+                            let dest = icons_dir.join(format!("{slug}.png"));
+                            if std::fs::write(&dest, &bytes).is_ok() {
+                                let _ = tx.send((slug, dest));
+                            }
+                            return;
                         }
                     }
                 }));
@@ -503,6 +515,9 @@ impl AltairApp {
                     cx.notify();
                 });
             }
+            let _ = this.update(cx, |app, _cx| {
+                app.state.prefetching_icons = false;
+            });
         })
         .detach();
     }
