@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adam Store: crowded header items — app icon/name, Sponsor button, and Star-on-GitHub button; header now keeps only centered search, command palette, and essential status/refresh actions.
 
 ### Fixed
+- Adam Store: header bottom border removed (TitleBar default overridden); only one centered search section remains, no remnants of the old header layout.
 - Adam Store: header app icon optically centered on the sidebar rail axis (38px centered slot offsetting TitleBar's 12px left padding, 1px optical correction for the logo's right-weighted bright glyph); no icon size/shape change.
 - Adam Store: every sidebar rail icon (nav, About/Support/Settings, GitHub) is centered on one vertical axis via full-width justify-center wrappers; no icon size/shape changes.
 - Adam Store: sidebar rail tidied — single menu without section-group gaps, bottom GitHub button back to default size like About/Support/Settings, shorter centered divider; all rail icons share identical spacing/alignment.

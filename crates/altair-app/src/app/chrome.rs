@@ -373,6 +373,10 @@ impl AltairApp {
 
         TitleBar::new()
             .h(px(44.0))
+            // Adam Store: no header bottom border — the clean header
+            // blends into the content (gpui-kit's TitleBar draws one
+            // by default; this overrides it).
+            .border_b_0()
             .child(
                 h_flex()
                     .w_full()
