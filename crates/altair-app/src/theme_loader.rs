@@ -151,8 +151,8 @@ pub fn apply_theme(
         theme.colors.foreground = fg;
         theme.colors.popover = surface;
         theme.colors.popover_foreground = fg;
-        theme.colors.secondary = elevated;
-        theme.colors.secondary_hover = elevated.opacity(0.85);
+        theme.colors.secondary = surface; // cards share sidebar/header surface
+        theme.colors.secondary_hover = elevated;
         theme.colors.secondary_foreground = fg;
         theme.colors.muted = surface;
         theme.colors.muted_foreground = muted_fg;
@@ -164,14 +164,14 @@ pub fn apply_theme(
         theme.colors.primary_foreground = primary_fg;
         theme.colors.accent = accent;
         theme.colors.accent_foreground = accent_fg;
-        theme.colors.sidebar = surface.opacity(0.92);
+        theme.colors.sidebar = surface;
         theme.colors.sidebar_foreground = fg;
         theme.colors.sidebar_border = border;
         theme.colors.sidebar_primary = primary;
         theme.colors.sidebar_primary_foreground = primary_fg;
         theme.colors.sidebar_accent = elevated;
         theme.colors.sidebar_accent_foreground = fg;
-        theme.colors.title_bar = surface.opacity(0.94);
+        theme.colors.title_bar = surface;
         theme.colors.title_bar_border = border;
         theme.colors.success = success;
         theme.colors.warning = warning;
