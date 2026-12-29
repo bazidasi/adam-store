@@ -97,22 +97,24 @@ pub fn render_app_detail(
     let menu_app = app.clone();
     let menu_is_fav = state.is_catalog_app_favorited(&app);
     let menu_cli_cmd: Option<String> =
-        active_source.zip(preferred_pkg_id.clone()).and_then(|(src, id)| match src {
-            PackageSourceKind::Winget
-                if altair_pm::validate_package_identifier(&id, "package ID").is_ok() =>
-            {
-                Some(format!("winget install --id {id} --exact"))
-            }
-            PackageSourceKind::Scoop if altair_pm::validate_scoop_target(&id).is_ok() => {
-                Some(format!("scoop install {id}"))
-            }
-            PackageSourceKind::Chocolatey
-                if altair_pm::validate_package_identifier(&id, "package ID").is_ok() =>
-            {
-                Some(format!("choco install {id} -y"))
-            }
-            _ => None,
-        });
+        active_source
+            .zip(preferred_pkg_id.clone())
+            .and_then(|(src, id)| match src {
+                PackageSourceKind::Winget
+                    if altair_pm::validate_package_identifier(&id, "package ID").is_ok() =>
+                {
+                    Some(format!("winget install --id {id} --exact"))
+                }
+                PackageSourceKind::Scoop if altair_pm::validate_scoop_target(&id).is_ok() => {
+                    Some(format!("scoop install {id}"))
+                }
+                PackageSourceKind::Chocolatey
+                    if altair_pm::validate_package_identifier(&id, "package ID").is_ok() =>
+                {
+                    Some(format!("choco install {id} -y"))
+                }
+                _ => None,
+            });
     let menu_share_url = altair_core::build_smart_share_url(&app);
     let menu_installed = installed
         .zip(installed_key.clone())
@@ -458,7 +460,7 @@ pub fn render_app_detail(
                                                 },
                                             ))
                                         }),
-                                ),
+                                )
                                 // Primary actions below the hero info.
                                 .child(
                                     h_flex()

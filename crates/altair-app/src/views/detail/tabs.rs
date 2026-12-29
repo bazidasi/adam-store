@@ -40,8 +40,7 @@ pub(super) fn render_detail_tab_body(
         .clone()
         .or_else(|| state.discovered_github_repos.get(&app.slug).cloned())
         .or_else(|| altair_pm::extract_github_owner_repo(&app.homepage));
-    let loading_readme =
-        state.loading_descriptions.contains(&app.slug) && readme_desc.is_none();
+    let loading_readme = state.loading_descriptions.contains(&app.slug) && readme_desc.is_none();
 
     let tab_body = match state.detail_tab {
         AppDetailTab::Overview => card.child(
