@@ -56,7 +56,7 @@ jobs:
           [System.Windows.Forms.SendKeys]::SendWait("deno")
           Start-Sleep -Seconds 4
           Shot shots/03-search-deno
-          [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+          Click 230 490
           Start-Sleep -Seconds 5
           Shot shots/04-deno
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
