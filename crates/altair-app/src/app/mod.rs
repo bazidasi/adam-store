@@ -10,7 +10,7 @@ mod tray_bridge;
 use banners::show_fatal_startup_error;
 
 use crate::components::{
-    altair_logo, animate_enter, animate_fade, animate_pop_in, badge_pill, dev_build_badge,
+    altair_logo, animate_enter, animate_fade, animate_pop_in, badge_pill,
 };
 use crate::media::{
     cache_files_need_refresh, dir_size_bytes, extract_html_description, extract_readme_summary,
@@ -36,7 +36,7 @@ use altair_core::{
     NotificationPlacement, PackageSourceKind, QueueTask, QueueTaskKind, QueueTaskStatus,
     SearchBarWidth, SelfUpdateMode, UpdateMode, WindowModeState, WindowPlacementState,
     append_audit_entry, build_channel_label, clear_audit_log, delete_custom_pack,
-    format_audit_export_text, is_debug_build, load_custom_packs, normalize_hex_color,
+    format_audit_export_text, load_custom_packs, normalize_hex_color,
     save_custom_pack,
 };
 use altair_pm::{

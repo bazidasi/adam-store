@@ -360,7 +360,6 @@ impl AltairApp {
     pub(super) fn render_titlebar(&self, cx: &mut Context<Self>) -> AnyElement {
         let v_pal = cx.entity();
         let v_ref = cx.entity();
-        let v_sup = cx.entity();
         let shortcut_txt =
             KeyboardShortcuts::format_display(&self.state.settings.shortcuts.command_palette);
         let palette_tooltip =
@@ -387,54 +386,13 @@ impl AltairApp {
                     .w_full()
                     .items_center()
                     .gap_3()
-                    // Left wing: logo + app name + DEV indicator (in debug) + Sponsor button
+                    // Adam Store: clean header — no app icon/name, sponsor or
+                    // GitHub-star buttons. Empty left wing keeps search centered,
+                    // Muse-desktop / Mac App Store style.
                     .child(
-                        h_flex()
+                        div()
                             .when(!full_search, |this| this.flex_1().min_w_0())
-                            .when(full_search, |this| this.flex_shrink_0())
-                            .gap_2p5()
-                            .items_center()
-                            .child(altair_logo(22.0))
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .font_semibold()
-                                    .text_color(cx.theme().foreground)
-                                    .child("Altair App Store"),
-                            )
-                            .when(is_debug_build(), |this| {
-                                this.child(dev_build_badge("tb-dev-badge", cx))
-                            })
-                            .child(
-                                div().occlude().child(
-                                    Button::new("tb-sponsor")
-                                        .ghost()
-                                        .xsmall()
-                                        .icon(IconName::Heart)
-                                        .label(self.state.t("tb-sponsor"))
-                                        .tooltip("Support open-source Altair App Store development")
-                                        .on_click(move |_, _, cx| {
-                                            v_sup.update(cx, |app, cx| {
-                                                app.navigate(Screen::About, cx);
-                                            });
-                                        }),
-                                ),
-                            )
-                            .child(
-                                div().occlude().child(
-                                    Button::new("tb-star-github")
-                                        .ghost()
-                                        .xsmall()
-                                        .icon(IconName::Star)
-                                        .label(self.state.t("tb-star-github"))
-                                        .tooltip("Star Altair App Store on GitHub")
-                                        .on_click(|_, _, cx| {
-                                            cx.open_url(
-                                                "https://github.com/dcryptoniun/AltairAppStore",
-                                            );
-                                        }),
-                                ),
-                            ),
+                            .when(full_search, |this| this.flex_shrink_0()),
                     )
                     // Center: configurable search input paired cleanly with icon-only Command Palette trigger
                     .child(
