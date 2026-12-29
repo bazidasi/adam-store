@@ -7,7 +7,7 @@
 ---
 
 <div align="center">
-  <img src="assets/icons/altair.png" alt="Altair App Store icon" width="104" height="104" />
+  <img src="assets/icons/altair.png" alt="Adam Store logo" width="104" height="104" />
   <h1>Altair App Store</h1>
   <p><strong>A fast, native Windows app store and package manager built in Rust and GPUI.</strong></p>
   <p>Discover, install, update, organize, and back up desktop apps and global developer tools from one GPU-accelerated app — zero Electron, zero WebView2, zero telemetry.</p>
