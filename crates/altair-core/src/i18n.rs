@@ -37,6 +37,7 @@ fn friendly_locale_name(tag: &str) -> String {
         "it-it" | "it" => "Italiano".to_string(),
         "tr-tr" | "tr" => "Türkçe".to_string(),
         "hi-in" | "hi" => "हिन्दी".to_string(),
+        "fa-ir" | "fa" => "فارسی".to_string(),
         _ => tag.to_string(),
     }
 }
