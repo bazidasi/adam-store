@@ -1,6 +1,6 @@
 # Adam Store (ادام استور)
 
-**Persian fork of [Altair App Store](https://github.com/dcryptoniun/AltairAppStore)** — a fast, native Windows app store in Rust + GPUI, now with Persian (fa-IR) localization in progress. All upstream credit and the dual MIT/Apache-2.0 license are preserved. فارسی: [README.fa.md](README.fa.md)
+**A Windows app store for everyone, worldwide** — fork of [Altair App Store](https://github.com/dcryptoniun/AltairAppStore), a fast, native Windows app store in Rust + GPUI. Adam Store is built for global use, with a redesigned UI and many languages supported — including Persian (fa-IR) as one of the available languages. All upstream credit and the dual MIT/Apache-2.0 license are preserved. فارسی: [README.fa.md](README.fa.md)
 
 ![Discover](screenshots/home.png)
 

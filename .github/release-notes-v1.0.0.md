@@ -2,7 +2,7 @@
 
 ## فارسی
 
-اولین ریلیز رسمی **ادام استور**؛ اپ‌استور فارسی ویندوز، فورک Altair App Store با برند و رابط فارسی.
+اولین ریلیز رسمی **ادام استور**؛ اپ‌استور ویندوز برای کاربران سراسر دنیا، فورک Altair App Store با رابط بازطراحی‌شده و پشتیبانی از فارسی به‌عنوان یکی از زبان‌ها.
 
 ### امکانات این نسخه
 - سایدبار ریل آیکونی مثل Muse دسکتاپ؛ About، Support و Settings پایین سایدبار
@@ -26,7 +26,7 @@
 
 ## English
 
-First official release of **Adam Store**, a Persian Windows app store forked from Altair App Store (MIT/Apache-2.0) with Persian branding and UI.
+First official release of **Adam Store**, a Windows app store for users worldwide, forked from Altair App Store (MIT/Apache-2.0) with a redesigned UI and Persian among its supported languages.
 
 ### Highlights
 - Muse-desktop-style icon-rail sidebar, with About, Support, and Settings pinned at the bottom
