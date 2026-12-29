@@ -388,7 +388,17 @@ impl AltairApp {
                             .min_w_0()
                             .items_center()
                             .justify_start()
-                            .child(altair_logo(22.0)),
+                            // TitleBar adds 12px left padding on Windows;
+                            // a 40px centered slot puts the 22px icon's
+                            // center at x=32, exactly on the 64px rail axis.
+                            .child(
+                                div()
+                                    .w(px(40.0))
+                                    .flex_shrink_0()
+                                    .flex()
+                                    .justify_center()
+                                    .child(altair_logo(22.0)),
+                            ),
                     )
                     // Center: configurable search input paired cleanly with icon-only Command Palette trigger
                     .child(
