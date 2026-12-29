@@ -30,8 +30,15 @@ impl AltairApp {
             let about_self_update = is_about && self.state.has_ready_self_update_badge().is_some();
             let v = view.clone();
             let target_click = target.clone();
+            // Rail is 48px wide with 8px content padding, leaving a 32px
+            // item box: a 20px icon plus the default 8px item padding
+            // overflowed and clipped the glyphs. Pin explicit sizes that
+            // fit: 20px icon + 6px padding = 32px, 38px tall hit area.
             let mut item = SidebarMenuItem::new(label)
-                .icon(icon)
+                .icon(Icon::new(icon).size(px(20.0)))
+                .h(px(38.0))
+                .p(px(6.0))
+                .flex_shrink_0()
                 .active(active)
                 .on_click(move |_, _, cx| {
                     let scr = target_click.clone();
@@ -129,6 +136,56 @@ impl AltairApp {
                 collapsed,
                 collapsed_dot,
             }
+        };
+
+        // Adam Store: About / Support / Settings live pinned at the bottom
+        // of the rail (in the footer), Muse-desktop style, instead of
+        // scrolling with the main navigation groups.
+        let bottom_item = |id: &'static str,
+                           label: String,
+                           icon: IconName,
+                           target: Screen,
+                           dot: Option<Hsla>| {
+            let active = self.state.screen == target
+                || (target == Screen::Support && self.state.screen == Screen::Logs);
+            let v = view.clone();
+            div()
+                .relative()
+                .flex_shrink_0()
+                .child(
+                    Button::new(id)
+                        .ghost()
+                        .w(px(32.0))
+                        .h(px(38.0))
+                        .p(px(6.0))
+                        .icon(Icon::new(icon).size(px(20.0)))
+                        .selected(active)
+                        .tooltip(label)
+                        .on_click(move |_, _, cx| {
+                            let scr = target.clone();
+                            v.update(cx, |app, cx| app.navigate(scr, cx));
+                        }),
+                )
+                .when_some(dot, |this, dot_color| {
+                    this.child(
+                        div()
+                            .absolute()
+                            .top(px(3.0))
+                            .right(px(2.0))
+                            .size(px(9.0))
+                            .rounded_full()
+                            .bg(dot_color)
+                            .border_1()
+                            .border_color(cx.theme().sidebar),
+                    )
+                })
+        };
+        let about_dot = if self.state.has_ready_self_update_badge().is_some() {
+            Some(cx.theme().success)
+        } else if self.state.has_unread_changelog() {
+            Some(cx.theme().primary)
+        } else {
+            None
         };
 
         Sidebar::new("altair-sidebar")
@@ -240,56 +297,47 @@ impl AltairApp {
                         )),
                 ),
             )
-            .child(
-                SidebarGroup::new(self.state.t("nav-section-app")).child(
-                    AltairSidebarMenu::new()
-                        .child(nav_item(
-                            self.state.t("nav-settings"),
-                            IconName::Settings,
-                            Screen::Settings,
-                            None,
-                            Some("Ctrl+8"),
+            .footer(
+                SidebarFooter::new().child(
+                    v_flex()
+                        .w_full()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            div()
+                                .w_full()
+                                .h(px(1.0))
+                                .flex_shrink_0()
+                                .bg(cx.theme().border),
+                        )
+                        .child(bottom_item(
+                            "sb-bottom-about",
+                            self.state.t("nav-about"),
+                            IconName::Info,
+                            Screen::About,
+                            about_dot,
                         ))
-                        .child(nav_item(
+                        .child(bottom_item(
+                            "sb-bottom-support",
                             self.state.t("nav-support"),
                             IconName::HandHelping,
                             Screen::Support,
                             None,
-                            Some("Ctrl+9"),
                         ))
-                        .child(nav_item(
-                            self.state.t("nav-about"),
-                            IconName::Info,
-                            Screen::About,
-                            self.state
-                                .has_ready_self_update_badge()
-                                .or_else(|| self.state.has_unread_changelog().then_some(1)),
-                            Some("Ctrl+0"),
-                        )),
-                ),
-            )
-            .footer(
-                SidebarFooter::new().child(
-                    h_flex()
-                        .w_full()
-                        .justify_between()
-                        .items_center()
-                        .child(h_flex().gap_1p5().items_center().when(!collapsed, |this| {
-                            this.child(
-                                div()
-                                    .text_xs()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .child(concat!("Adam v", env!("CARGO_PKG_VERSION"))),
-                            )
-                            .when(is_debug_build(), |b| {
-                                b.child(dev_build_badge("sb-dev-badge", cx))
-                            })
-                        }))
+                        .child(bottom_item(
+                            "sb-bottom-settings",
+                            self.state.t("nav-settings"),
+                            IconName::Settings,
+                            Screen::Settings,
+                            None,
+                        ))
                         .child(
                             Button::new("sb-github-repo")
                                 .ghost()
-                                .xsmall()
-                                .icon(IconName::Github)
+                                .w(px(32.0))
+                                .h(px(38.0))
+                                .p(px(6.0))
+                                .icon(Icon::new(IconName::Github).size(px(20.0)))
                                 .tooltip("Open Adam Store repository on GitHub")
                                 .on_click(|_, _, cx| {
                                     cx.open_url("https://github.com/bazidasi/adam-store")

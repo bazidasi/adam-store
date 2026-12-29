@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Adam Store: permanent Muse-desktop-style icon rail sidebar (logo only, no expanded labels/toggle); footer GitHub link points to bazidasi/adam-store.
+- Adam Store: About, Support, and Settings are pinned at the bottom of the icon rail instead of scrolling with the main navigation.
+
+### Fixed
+- Adam Store: rail icons were clipped half-shown; items now use explicit 20px icons with 6px padding in a 38px hit area that fits the 48px rail.
 
 ## [0.7.1] - 2026-12-28
 
