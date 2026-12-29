@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Adam Store Discover dashboard now follows the Microsoft Store layout: a large rotating hero event card (featured Starter Pack with carousel dots underneath) on the left, a wide next-pack promo card plus two small real-app promo cards on the right, a category pills row under the hero (moved out of the sticky header), and must-have collection sections as unified panels with title chevrons and View-all actions. Sidebar, header, hero, promo and section cards share one surface colour and text stays fully neutral.
+
+### Changed
 - Adam Store app detail page: breadcrumb header (Category / AppName), larger hero icon with summary tagline and category/license/version badges, primary Install/Update/Launch/Uninstall actions plus Go to website / Star on GitHub below the hero info, and all secondary actions (Favorite, Copy CLI, Share Link, Pin/Unpin, Ignore, Clear Skip, Retry as Admin, Scoop portable, Interactive Wizard, GitHub Repo/Track, Install Options, Copy WinGet ID, Homepage) moved into a three-dot overflow menu at the top-right of the hero.
 - Adam Store app detail Overview now shows only the GitHub README text (with a loading state or "README not available yet" plus a repository link); catalog/fetched descriptions are no longer shown there.
 

@@ -3,8 +3,8 @@ mod rails;
 
 use crate::app::AltairApp;
 use crate::components::{
-    EmptyState, EmptyStateTone, EmptyStateVariant, animate_pop_in, badge_pill,
-    filter_chip_with_hint, loading_banner, sticky_page,
+    EmptyState, EmptyStateTone, EmptyStateVariant, animate_pop_in, badge_pill, loading_banner,
+    sticky_page,
 };
 use crate::state::{AltairState, Screen};
 use altair_core::{CardDensity, CatalogApp, DiscoverCollectionMeta};
@@ -250,53 +250,6 @@ pub fn render_discover(
                         }),
                 ),
         )
-        // Sticky Category Quick-Chips Row
-        .child(
-            h_flex()
-                .gap_2()
-                .flex_wrap()
-                .child(filter_chip_with_hint(
-                    "disc-chip-all",
-                    &state.t("discover-browse-all"),
-                    false,
-                    Some(IconName::LayoutGrid),
-                    Some("Open full catalog across all categories in Browse"),
-                    cx,
-                    {
-                        let v = view.clone();
-                        move |_, cx| {
-                            v.update(cx, |app, cx| {
-                                app.state.browse_category = None;
-                                app.state.refresh_browse_results();
-                                app.navigate(Screen::Browse, cx);
-                            });
-                        }
-                    },
-                ))
-                .children(state.taxonomy.quick_categories().into_iter().map(|cat| {
-                    let v = view.clone();
-                    let cat_slug = cat.slug.clone();
-                    let short_name = state.localized_category_short(&cat_slug);
-                    let display_name = state.localized_category_name(&cat_slug);
-                    let icon = AltairState::category_icon(&cat.icon);
-                    filter_chip_with_hint(
-                        &format!("disc-chip-{cat_slug}"),
-                        &short_name,
-                        false,
-                        Some(icon),
-                        Some(&display_name),
-                        cx,
-                        move |_, cx| {
-                            let s = cat_slug.clone();
-                            v.update(cx, |app, cx| {
-                                app.state.browse_category = Some(s);
-                                app.state.refresh_browse_results();
-                                app.navigate(Screen::Browse, cx);
-                            });
-                        },
-                    )
-                })),
-        )
         .when(!state.selected_catalog_slugs.is_empty(), |this| {
             let count = state.selected_catalog_slugs.len();
             let v_inst = view.clone();
@@ -413,23 +366,25 @@ pub fn render_discover(
         }
     } else {
         v_flex()
-            .gap_6()
+            .gap_5()
             .w_full()
+            .when_some(spotlight_pack, |this, _pack| {
+                this.child(hero::render_hero_banner(
+                    state,
+                    packs,
+                    spotlight_idx,
+                    &daily_featured,
+                    content_width,
+                    view.clone(),
+                    cx,
+                ))
+            })
+            .child(render_category_pills(state, view.clone(), cx))
             .when(state.favorite_count() > 0, |this| {
                 this.child(rails::render_favorites_shelf(
                     state,
                     view.clone(),
                     content_width,
-                    cx,
-                ))
-            })
-            .when_some(spotlight_pack, |this, pack| {
-                this.child(hero::render_hero_banner(
-                    state,
-                    pack,
-                    spotlight_idx,
-                    packs.len(),
-                    view.clone(),
                     cx,
                 ))
             })
@@ -461,6 +416,7 @@ pub fn render_discover(
                         &format!("disc-{col_id}"),
                         &title,
                         subtitle_opt.as_deref(),
+                        col_meta.category_slugs.first().map(String::as_str),
                         app_indices,
                         state,
                         view.clone(),
@@ -480,6 +436,79 @@ pub fn render_discover(
         body,
         cx,
     )
+}
+
+/// Microsoft-Store-style category pills row under the dashboard hero.
+/// One unified surface, neutral text; clicking a pill opens Browse
+/// filtered to that category.
+fn render_category_pills(state: &AltairState, view: Entity<AltairApp>, cx: &App) -> Div {
+    let surface = cx.theme().popover;
+    let border = cx.theme().border;
+    let primary = cx.theme().primary;
+    let fg = cx.theme().foreground;
+
+    let pill = |id: String,
+                label: String,
+                icon: IconName,
+                hint: String,
+                category: Option<String>,
+                view: Entity<AltairApp>| {
+        div()
+            .id(SharedString::from(id))
+            .px_4()
+            .py_2()
+            .rounded(px(10.0))
+            .bg(surface)
+            .border_1()
+            .border_color(border)
+            .cursor_pointer()
+            .hover(move |s| s.border_color(primary.opacity(0.45)).shadow_sm())
+            .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
+            .on_click(move |_, _, cx| {
+                let cat = category.clone();
+                view.update(cx, |app, cx| {
+                    app.state.browse_category = cat;
+                    app.state.refresh_browse_results();
+                    app.navigate(Screen::Browse, cx);
+                });
+            })
+            .child(
+                h_flex()
+                    .gap_2()
+                    .items_center()
+                    .child(Icon::new(icon).small())
+                    .child(
+                        div()
+                            .text_sm()
+                            .font_medium()
+                            .text_color(fg)
+                            .child(label),
+                    ),
+            )
+    };
+
+    h_flex()
+        .w_full()
+        .gap_2()
+        .flex_wrap()
+        .child(pill(
+            "disc-cat-all".to_string(),
+            state.t("discover-browse-all"),
+            IconName::LayoutGrid,
+            "Open full catalog across all categories in Browse".to_string(),
+            None,
+            view.clone(),
+        ))
+        .children(state.taxonomy.quick_categories().into_iter().map(|cat| {
+            pill(
+                format!("disc-cat-{}", cat.slug),
+                state.localized_category_short(&cat.slug),
+                AltairState::category_icon(&cat.icon),
+                state.localized_category_name(&cat.slug),
+                Some(cat.slug.clone()),
+                view.clone(),
+            )
+        }))
 }
 
 #[cfg(test)]

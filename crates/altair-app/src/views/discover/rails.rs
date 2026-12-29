@@ -1,5 +1,5 @@
 use crate::app::AltairApp;
-use crate::components::{CardAction, badge_pill, render_app_card_with_selection, section_header};
+use crate::components::{CardAction, badge_pill, render_app_card_with_selection};
 use crate::state::{AltairState, Screen};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
@@ -31,7 +31,7 @@ pub(super) fn render_favorites_shelf(
         .rounded(px(14.0))
         .bg(cx.theme().popover)
         .border_1()
-        .border_color(cx.theme().warning.opacity(0.32))
+        .border_color(cx.theme().border)
         .child(
             h_flex()
                 .justify_between()
@@ -46,7 +46,7 @@ pub(super) fn render_favorites_shelf(
                             div()
                                 .text_sm()
                                 .font_bold()
-                                .text_color(cx.theme().warning)
+                                .text_color(cx.theme().foreground)
                                 .child("★"),
                         )
                         .child(
@@ -210,6 +210,61 @@ pub(super) fn render_favorites_shelf(
         })
 }
 
+/// Microsoft-Store-style "must-have" section panel: one unified surface,
+/// neutral title with a chevron, optional subtitle, and a right-side action.
+fn section_panel(
+    title: &str,
+    subtitle: Option<&str>,
+    action: AnyElement,
+    grid: Div,
+    cx: &App,
+) -> Div {
+    v_flex()
+        .gap_4()
+        .w_full()
+        .p_5()
+        .rounded(px(16.0))
+        .bg(cx.theme().popover)
+        .border_1()
+        .border_color(cx.theme().border)
+        .child(
+            h_flex()
+                .justify_between()
+                .items_center()
+                .flex_wrap()
+                .gap_2()
+                .child(
+                    v_flex()
+                        .gap_0p5()
+                        .child(
+                            h_flex()
+                                .gap_1()
+                                .items_center()
+                                .child(
+                                    div()
+                                        .text_lg()
+                                        .line_height(relative(1.3))
+                                        .font_semibold()
+                                        .text_color(cx.theme().foreground)
+                                        .child(title.to_string()),
+                                )
+                                .child(Icon::new(IconName::ChevronRight).small()),
+                        )
+                        .when_some(subtitle, |col, sub| {
+                            col.child(
+                                div()
+                                    .text_xs()
+                                    .line_height(relative(1.34))
+                                    .text_color(cx.theme().muted_foreground)
+                                    .child(sub.to_string()),
+                            )
+                        }),
+                )
+                .child(action),
+        )
+        .child(grid)
+}
+
 pub(super) fn render_daily_featured_rail(
     app_indices: &[usize],
     state: &AltairState,
@@ -221,22 +276,16 @@ pub(super) fn render_daily_featured_rail(
     let title = state.t("discover-featured-today-title");
     let subtitle = state.t("discover-featured-today-subtitle");
     let badge_text = state.t("discover-featured-today-badge");
-    v_flex()
-        .gap_3()
-        .child(
-            h_flex()
-                .justify_between()
-                .items_center()
-                .flex_wrap()
-                .gap_2()
-                .child(section_header(&title, Some(&subtitle), cx))
-                .child(badge_pill(
-                    &badge_text,
-                    cx.theme().primary,
-                    cx.theme().primary.opacity(0.14),
-                )),
+    section_panel(
+        &title,
+        Some(&subtitle),
+        badge_pill(
+            &badge_text,
+            cx.theme().foreground,
+            cx.theme().foreground.opacity(0.08),
         )
-        .child(render_card_grid(
+        .into_any_element(),
+        render_card_grid(
             "disc-daily-feat",
             super::compute_discover_grid_cols(content_width, 4),
             app_indices,
@@ -244,7 +293,9 @@ pub(super) fn render_daily_featured_rail(
             view,
             compact,
             cx,
-        ))
+        ),
+        cx,
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -252,6 +303,7 @@ pub(super) fn render_rail(
     prefix: &str,
     title: &str,
     subtitle: Option<&str>,
+    category_slug: Option<&str>,
     app_indices: &[usize],
     state: &AltairState,
     view: Entity<AltairApp>,
@@ -259,10 +311,26 @@ pub(super) fn render_rail(
     content_width: f32,
     cx: &App,
 ) -> Div {
-    v_flex()
-        .gap_3()
-        .child(section_header(title, subtitle, cx))
-        .child(render_card_grid(
+    let v_all = view.clone();
+    let category = category_slug.map(str::to_string);
+    let action = Button::new(SharedString::from(format!("{prefix}-view-all")))
+        .ghost()
+        .xsmall()
+        .label(state.t("discover-favorites-view-all"))
+        .on_click(move |_, _, cx| {
+            let cat = category.clone();
+            v_all.update(cx, |app, cx| {
+                app.state.browse_category = cat;
+                app.state.refresh_browse_results();
+                app.navigate(Screen::Browse, cx);
+            });
+        })
+        .into_any_element();
+    section_panel(
+        title,
+        subtitle,
+        action,
+        render_card_grid(
             prefix,
             super::compute_discover_grid_cols(content_width, 3),
             app_indices,
@@ -270,7 +338,9 @@ pub(super) fn render_rail(
             view,
             compact,
             cx,
-        ))
+        ),
+        cx,
+    )
 }
 
 fn render_card_grid(
