@@ -147,6 +147,9 @@ impl AltairApp {
             let v = view.clone();
             div()
                 .relative()
+                .w_full()
+                .flex()
+                .justify_center()
                 .flex_shrink_0()
                 .child(
                     // Same upstream IconName glyph, no size overrides.
@@ -327,13 +330,19 @@ impl AltairApp {
                             None,
                         ))
                         .child(
-                            Button::new("sb-github-repo")
+                            div()
+                                .w_full()
+                                .flex()
+                                .justify_center()
+                                .child(
+                                    Button::new("sb-github-repo")
                                 .ghost()
                                 .icon(IconName::Github)
                                 .tooltip("Open Adam Store repository on GitHub")
-                                .on_click(|_, _, cx| {
-                                    cx.open_url("https://github.com/bazidasi/adam-store")
-                                }),
+                                        .on_click(|_, _, cx| {
+                                            cx.open_url("https://github.com/bazidasi/adam-store")
+                                        }),
+                                ),
                         ),
                 ),
                     ),
@@ -1059,6 +1068,8 @@ impl SidebarItem for AltairSidebarItem {
             div()
                 .relative()
                 .w_full()
+                .flex()
+                .justify_center()
                 .child(rendered)
                 .child(
                     div()
@@ -1071,6 +1082,14 @@ impl SidebarItem for AltairSidebarItem {
                         .border_1()
                         .border_color(cx.theme().sidebar),
                 )
+                .into_any_element()
+        } else if self.collapsed {
+            // Adam Store: every rail icon centered on one vertical axis.
+            div()
+                .w_full()
+                .flex()
+                .justify_center()
+                .child(rendered)
                 .into_any_element()
         } else {
             rendered
