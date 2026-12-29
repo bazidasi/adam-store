@@ -30,15 +30,11 @@ impl AltairApp {
             let about_self_update = is_about && self.state.has_ready_self_update_badge().is_some();
             let v = view.clone();
             let target_click = target.clone();
-            // Keep the original default icon size (16px) untouched.
-            // Clipping is fixed by widening the rail (wrapper below)
-            // and centering the glyph: 8px padding + 16px icon + 8px
-            // padding fills the 32px item box, 38px tall hit area.
+            // Icons are exactly upstream: same IconName glyph, same
+            // SidebarMenuItem, no size/padding overrides at all.
+            // Clipping is fixed only by the wider rail wrapper below.
             let mut item = SidebarMenuItem::new(label)
                 .icon(icon)
-                .h(px(38.0))
-                .p(px(8.0))
-                .flex_shrink_0()
                 .active(active)
                 .on_click(move |_, _, cx| {
                     let scr = target_click.clone();
@@ -153,11 +149,9 @@ impl AltairApp {
                 .relative()
                 .flex_shrink_0()
                 .child(
+                    // Same upstream IconName glyph, no size overrides.
                     Button::new(id)
                         .ghost()
-                        .w(px(32.0))
-                        .h(px(38.0))
-                        .p(px(8.0))
                         .icon(icon)
                         .selected(active)
                         .tooltip(label)
@@ -215,7 +209,7 @@ impl AltairApp {
                         .justify_center()
                         .items_center()
                         .py_1()
-                        .child(altair_logo(26.0)),
+                        .child(altair_logo(22.0)),
                 ),
             )
             .child(
@@ -350,9 +344,7 @@ impl AltairApp {
                         .child(
                             Button::new("sb-github-repo")
                                 .ghost()
-                                .w(px(32.0))
-                                .h(px(38.0))
-                                .p(px(8.0))
+                                .xsmall()
                                 .icon(IconName::Github)
                                 .tooltip("Open Adam Store repository on GitHub")
                                 .on_click(|_, _, cx| {

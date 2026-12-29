@@ -1005,7 +1005,7 @@ pub fn render_updates(
             (cx.theme().success, cx.theme().border)
         };
         let expanded = state.updates_health_expanded;
-        let sidebar_width = 48.0;
+        let sidebar_width = 64.0;
         let available_health_width =
             (window.viewport_size().width.as_f32() - sidebar_width - 80.0).max(220.0);
         let grid_cols = compute_balanced_provider_grid_cols(

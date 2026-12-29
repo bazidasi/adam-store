@@ -991,7 +991,7 @@ impl Render for AltairApp {
                                         let (anim_id, content) = match &self.state.screen {
                                             Screen::Discover => {
                                                 let sidebar_w =
-                                                    48.0;
+                                                    64.0;
                                                 let content_w =
                                                     (window.viewport_size().width.as_f32()
                                                         - sidebar_w
