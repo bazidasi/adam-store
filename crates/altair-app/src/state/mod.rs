@@ -164,6 +164,7 @@ impl AltairState {
             update_scope_filter: SourceScopeFilter::All,
             detail_tab: AppDetailTab::Overview,
             release_notes: HashMap::new(),
+            release_notes_errors: HashMap::new(),
             release_sha256: HashMap::new(),
             loading_release: None,
             available_versions: HashMap::new(),

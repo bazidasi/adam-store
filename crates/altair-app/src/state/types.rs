@@ -444,6 +444,7 @@ pub struct AltairState {
     // App Detail & Updates UI state
     pub detail_tab: AppDetailTab,
     pub release_notes: HashMap<String, GitHubReleaseInfo>,
+    pub release_notes_errors: HashMap<String, String>,
     pub release_sha256: HashMap<String, (String, String)>,
     pub loading_release: Option<String>,
     pub available_versions: HashMap<String, Vec<String>>,

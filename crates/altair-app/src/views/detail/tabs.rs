@@ -27,92 +27,110 @@ pub(super) fn render_detail_tab_body(
         .border_1()
         .border_color(cx.theme().border);
 
-    let fetched_desc = state.fetched_descriptions.get(&app.slug);
-    let readme_desc = state.readme_descriptions.get(&app.slug);
-    let discovered_repo = app
+    // Overview shows only the GitHub README text (never catalog/fetched description).
+    let readme_desc = state
+        .readme_descriptions
+        .get(&app.slug)
+        .filter(|d| !d.trim().is_empty());
+    // Effective GitHub repo: catalog link, else discovered, else parsed from homepage
+    // (e.g. Deno: homepage is github.com/denoland/deno but no catalog github_repo).
+    let effective_repo: Option<String> = app
         .sources
         .github_repo
-        .as_ref()
-        .or_else(|| state.discovered_github_repos.get(&app.slug));
-    let is_sparse_builtin = app.description.is_empty()
-        || app.description == app.summary
-        || app.description.starts_with("Version ");
-    let primary_desc = if !is_sparse_builtin {
-        app.description.clone()
-    } else if let Some(d) = fetched_desc {
-        d.clone()
-    } else if !app.description.is_empty() {
-        app.description.clone()
-    } else {
-        app.summary.clone()
-    };
+        .clone()
+        .or_else(|| state.discovered_github_repos.get(&app.slug).cloned())
+        .or_else(|| altair_pm::extract_github_owner_repo(&app.homepage));
+    let loading_readme =
+        state.loading_descriptions.contains(&app.slug) && readme_desc.is_none();
 
     let tab_body = match state.detail_tab {
         AppDetailTab::Overview => card.child(
             v_flex()
                 .gap_3()
-                .child(div().text_sm().text_color(cx.theme().foreground).child(primary_desc.clone()))
-                .when(
-                    state.loading_descriptions.contains(&app.slug)
-                        && readme_desc.is_none()
-                        && (is_sparse_builtin || fetched_desc.is_none()),
-                    |this| this.child(loading_banner("Fetching app description & README...", cx)),
-                )
-                .when_some(
-                    readme_desc.or_else(|| {
-                        fetched_desc.filter(|d| d.as_str() != primary_desc.as_str())
-                    }),
-                    |this, extra_desc| {
-                        let from_readme = readme_desc.is_some();
-                        let repo_link = discovered_repo.cloned();
-                        this.child(
-                            div()
-                                .p_3()
-                                .rounded(px(8.0))
-                                .bg(cx.theme().secondary)
-                                .border_1()
-                                .border_color(cx.theme().border)
-                                .child(
-                                    v_flex()
-                                        .gap_2()
-                                        .child(
-                                            h_flex()
-                                                .justify_between()
-                                                .items_center()
-                                                .gap_2()
-                                                .child(badge_pill(
-                                                    if from_readme {
-                                                        "From GitHub README"
-                                                    } else {
-                                                        "Package Description"
-                                                    },
-                                                    cx.theme().accent,
-                                                    cx.theme().accent.opacity(0.14),
-                                                ))
-                                                .when_some(repo_link, |row, repo| {
-                                                    let url = format!("https://github.com/{repo}");
-                                                    row.child(
-                                                        Button::new("detail-readme-open-gh")
-                                                            .outline()
-                                                            .xsmall()
-                                                            .icon(IconName::ExternalLink)
-                                                            .label(repo)
-                                                            .on_click(move |_, _, cx| {
-                                                                cx.open_url(&url);
-                                                            }),
-                                                    )
-                                                }),
-                                        )
-                                        .child(
-                                            div()
-                                                .text_xs()
-                                                .text_color(cx.theme().foreground)
-                                                .child(extra_desc.clone()),
-                                        ),
-                                ),
-                        )
-                    },
-                )
+                .when(loading_readme, |this| {
+                    this.child(loading_banner("Fetching README from GitHub...", cx))
+                })
+                .when_some(readme_desc, |this, readme| {
+                    let repo_link = effective_repo.clone();
+                    this.child(
+                        div()
+                            .p_3()
+                            .rounded(px(8.0))
+                            .bg(cx.theme().secondary)
+                            .border_1()
+                            .border_color(cx.theme().border)
+                            .child(
+                                v_flex()
+                                    .gap_2()
+                                    .child(
+                                        h_flex()
+                                            .justify_between()
+                                            .items_center()
+                                            .gap_2()
+                                            .child(badge_pill(
+                                                "From GitHub README",
+                                                cx.theme().accent,
+                                                cx.theme().accent.opacity(0.14),
+                                            ))
+                                            .when_some(repo_link, |row, repo| {
+                                                let url = format!("https://github.com/{repo}");
+                                                row.child(
+                                                    Button::new("detail-readme-open-gh")
+                                                        .outline()
+                                                        .xsmall()
+                                                        .icon(IconName::ExternalLink)
+                                                        .label(repo)
+                                                        .on_click(move |_, _, cx| {
+                                                            if let Some(safe) =
+                                                                crate::media::validate_external_open_url(&url)
+                                                            {
+                                                                cx.open_url(&safe);
+                                                            }
+                                                        }),
+                                                )
+                                            }),
+                                    )
+                                    .child(
+                                        div()
+                                            .text_xs()
+                                            .text_color(cx.theme().foreground)
+                                            .child(readme.clone()),
+                                    ),
+                            ),
+                    )
+                })
+                .when(readme_desc.is_none() && !loading_readme, |this| {
+                    let repo_link = effective_repo.clone();
+                    this.child(
+                        v_flex()
+                            .gap_2()
+                            .child(
+                                div()
+                                    .text_sm()
+                                    .text_color(cx.theme().muted_foreground)
+                                    .child("README not available yet."),
+                            )
+                            .when_some(repo_link, |col, repo| {
+                                let url = format!("https://github.com/{repo}");
+                                col.child(
+                                    h_flex().child(
+                                        Button::new("detail-readme-repo-link")
+                                            .outline()
+                                            .small()
+                                            .icon(IconName::Github)
+                                            .label(format!("View {repo} on GitHub"))
+                                            .on_click(move |_, _, cx| {
+                                                if let Some(safe) =
+                                                    crate::media::validate_external_open_url(&url)
+                                                {
+                                                    cx.open_url(&safe);
+                                                }
+                                            }),
+                                    ),
+                                )
+                            }),
+                    )
+                })
                                 .when(!app.tags.is_empty(), |this| {
                     this.child(
                         h_flex()
@@ -357,6 +375,29 @@ pub(super) fn render_detail_tab_body(
         ),
         AppDetailTab::WhatsNew => {
             if let Some(rel) = state.release_notes.get(&app.slug) {
+                let published = rel
+                    .published_at
+                    .as_deref()
+                    .map(|d| d.chars().take(10).collect::<String>())
+                    .filter(|d| !d.is_empty());
+                let body_text = rel
+                    .body
+                    .clone()
+                    .filter(|b| !b.trim().is_empty())
+                    .unwrap_or_else(|| {
+                        let mut text = format!(
+                            "{} ({})",
+                            rel.name.as_deref().unwrap_or(&rel.tag_name),
+                            rel.tag_name
+                        );
+                        if let Some(date) = &published {
+                            text.push_str(&format!("\nPublished {date}"));
+                        }
+                        text.push_str(
+                            "\n\nNo release notes were provided for this release. Use View on GitHub to see the full release.",
+                        );
+                        text
+                    });
                 card.child(
                     v_flex()
                         .gap_3()
@@ -364,15 +405,27 @@ pub(super) fn render_detail_tab_body(
                             h_flex()
                                 .justify_between()
                                 .child(
-                                    div()
-                                        .text_base()
-                                        .font_semibold()
-                                        .text_color(cx.theme().foreground)
-                                        .child(format!(
-                                            "{} ({})",
-                                            rel.name.as_deref().unwrap_or(&rel.tag_name),
-                                            rel.tag_name
-                                        )),
+                                    v_flex()
+                                        .gap_0p5()
+                                        .child(
+                                            div()
+                                                .text_base()
+                                                .font_semibold()
+                                                .text_color(cx.theme().foreground)
+                                                .child(format!(
+                                                    "{} ({})",
+                                                    rel.name.as_deref().unwrap_or(&rel.tag_name),
+                                                    rel.tag_name
+                                                )),
+                                        )
+                                        .when_some(published, |col, date| {
+                                            col.child(
+                                                div()
+                                                    .text_xs()
+                                                    .text_color(cx.theme().muted_foreground)
+                                                    .child(format!("Published {date}")),
+                                            )
+                                        }),
                                 )
                                 .child(
                                     Button::new("rel-open")
@@ -396,11 +449,7 @@ pub(super) fn render_detail_tab_body(
                             div()
                                 .text_xs()
                                 .text_color(cx.theme().muted_foreground)
-                                .child(
-                                    rel.body
-                                        .clone()
-                                        .unwrap_or_else(|| "No release notes provided.".into()),
-                                ),
+                                .child(body_text),
                         ),
                 )
             } else if state.loading_release.as_deref() == Some(&app.slug) {
@@ -408,9 +457,45 @@ pub(super) fn render_detail_tab_body(
                     "Fetching latest release notes from GitHub Releases...",
                     cx,
                 ))
-            } else if let Some(repo) = &app.sources.github_repo {
+            } else if let Some(error) = state.release_notes_errors.get(&app.slug).cloned() {
                 let slug = app.slug.clone();
-                let r = repo.clone();
+                let repo = effective_repo.clone();
+                card.child(
+                    v_flex()
+                        .gap_2()
+                        .child(
+                            div()
+                                .text_sm()
+                                .font_semibold()
+                                .text_color(cx.theme().foreground)
+                                .child("Could not load release notes."),
+                        )
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(cx.theme().muted_foreground)
+                                .child(error),
+                        )
+                        .when_some(repo, |col, repo| {
+                            col.child(h_flex().child(
+                                Button::new("fetch-rel-retry")
+                                    .primary()
+                                    .small()
+                                    .icon(IconName::RefreshCw)
+                                    .label("Retry")
+                                    .on_click(move |_, _, cx| {
+                                        let s = slug.clone();
+                                        let r = repo.clone();
+                                        view.update(cx, |this, cx| {
+                                            this.state.release_notes_errors.remove(&s);
+                                            this.fetch_release_notes_if_needed(&s, &r, cx);
+                                        });
+                                    }),
+                            ))
+                        }),
+                )
+            } else if let Some(repo) = effective_repo.clone() {
+                let slug = app.slug.clone();
                 card.child(
                     h_flex()
                         .justify_between()
@@ -422,9 +507,9 @@ pub(super) fn render_detail_tab_body(
                                 .label("Load Release Notes")
                                 .on_click(move |_, _, cx| {
                                     let s = slug.clone();
-                                    let repo = r.clone();
+                                    let r = repo.clone();
                                     view.update(cx, |this, cx| {
-                                        this.fetch_release_notes_if_needed(&s, &repo, cx)
+                                        this.fetch_release_notes_if_needed(&s, &r, cx)
                                     });
                                 }),
                         ),

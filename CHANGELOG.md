@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Adam Store app detail page: breadcrumb header (Category / AppName), larger hero icon with summary tagline and category/license/version badges, primary Install/Update/Launch/Uninstall actions plus Go to website / Star on GitHub below the hero info, and all secondary actions (Favorite, Copy CLI, Share Link, Pin/Unpin, Ignore, Clear Skip, Retry as Admin, Scoop portable, Interactive Wizard, GitHub Repo/Track, Install Options, Copy WinGet ID, Homepage) moved into a three-dot overflow menu at the top-right of the hero.
+- Adam Store app detail Overview now shows only the GitHub README text (with a loading state or "README not available yet" plus a repository link); catalog/fetched descriptions are no longer shown there.
+
+### Fixed
+- Adam Store "What's New" now resolves the GitHub repository from the catalog link, a discovered repo, or the homepage URL (e.g. Deno), surfaces release-notes fetch errors with a Retry button instead of a blank/load loop, and shows tag/date with a View on GitHub link when a release has no notes body.
+
+### Changed
 - Adam Store signature palettes: new default **Adam Dark** and **Adam Light** themes (warm neutrals, Persian firuzeh primary, lapis accent, WCAG AA text contrast).
 
 ### Changed

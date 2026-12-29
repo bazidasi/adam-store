@@ -13,6 +13,7 @@ impl AltairApp {
             return;
         }
         self.state.loading_release = Some(slug.to_string());
+        self.state.release_notes_errors.remove(slug);
         cx.notify();
 
         let slug_owned = slug.to_string();
@@ -81,8 +82,16 @@ impl AltairApp {
             if let Ok((res, sha, outcomes)) = rx.await {
                 let _ = this.update(cx, |app, cx| {
                     app.state.loading_release = None;
-                    if let Ok(info) = res {
-                        app.state.release_notes.insert(slug_owned.clone(), info);
+                    match res {
+                        Ok(info) => {
+                            app.state.release_notes_errors.remove(&slug_owned);
+                            app.state.release_notes.insert(slug_owned.clone(), info);
+                        }
+                        Err(err) => {
+                            app.state
+                                .release_notes_errors
+                                .insert(slug_owned.clone(), format!("{err}"));
+                        }
                     }
                     if let Some(pair) = sha {
                         app.state.release_sha256.insert(slug_owned, pair);
