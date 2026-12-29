@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Adam Store: permanent Muse-desktop-style icon rail sidebar (logo only, no expanded labels/toggle); footer GitHub link points to bazidasi/adam-store.
 - Adam Store: About, Support, and Settings are pinned at the bottom of the icon rail instead of scrolling with the main navigation.
+- Adam Store: the app icon moved from the rail to the top-left corner of the header, and the search section is now exactly centered in the header (equal left/right wings in every search-width mode).
 
 ### Removed
 - Adam Store: crowded header items — app icon/name, Sponsor button, and Star-on-GitHub button; header now keeps only centered search, command palette, and essential status/refresh actions.

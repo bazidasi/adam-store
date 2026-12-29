@@ -51,7 +51,7 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::sidebar::{
-    Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarMenuItem,
+    Sidebar, SidebarFooter, SidebarGroup, SidebarItem, SidebarMenuItem,
 };
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{

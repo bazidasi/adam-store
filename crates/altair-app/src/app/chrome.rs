@@ -202,16 +202,8 @@ impl AltairApp {
                     .w(px(220.0))
             .collapsed(collapsed)
             .collapsible(true)
-            .header(
-                SidebarHeader::new().child(
-                    h_flex()
-                        .w_full()
-                        .justify_center()
-                        .items_center()
-                        .py_1()
-                        .child(altair_logo(22.0)),
-                ),
-            )
+            // Adam Store: no logo in the rail — the app icon lives at the
+            // top-left corner of the header (see render_titlebar).
             .child(
                 SidebarGroup::new(self.state.t("nav-section-store")).child(
                     AltairSidebarMenu::new()
@@ -370,7 +362,6 @@ impl AltairApp {
         );
 
         let search_width = self.state.settings.search_bar_width;
-        let full_search = search_width == SearchBarWidth::FullWidth;
 
         let overlay_visible = self.shortcut_overlay_visible();
         let search_shortcut_txt =
@@ -386,13 +377,17 @@ impl AltairApp {
                     .w_full()
                     .items_center()
                     .gap_3()
-                    // Adam Store: clean header — no app icon/name, sponsor or
-                    // GitHub-star buttons. Empty left wing keeps search centered,
-                    // Muse-desktop / Mac App Store style.
+                    // Adam Store: app icon alone at the top-left corner of
+                    // the header (no name, sponsor or GitHub-star buttons).
+                    // Left and right wings are always equal flex_1, so the
+                    // search section sits exactly in the header center.
                     .child(
-                        div()
-                            .when(!full_search, |this| this.flex_1().min_w_0())
-                            .when(full_search, |this| this.flex_shrink_0()),
+                        h_flex()
+                            .flex_1()
+                            .min_w_0()
+                            .items_center()
+                            .justify_start()
+                            .child(altair_logo(22.0)),
                     )
                     // Center: configurable search input paired cleanly with icon-only Command Palette trigger
                     .child(
@@ -449,8 +444,9 @@ impl AltairApp {
                     // Right wing: Self-Update CTA (when available/ready) + Refresh
                     .child(
                         h_flex()
-                            .when(!full_search, |this| this.flex_1().min_w_0())
-                            .when(full_search, |this| this.flex_shrink_0())
+                            // Equal to the left wing: keeps search centered.
+                            .flex_1()
+                            .min_w_0()
                             .justify_end()
                             .gap_1p5()
                             .items_center()
