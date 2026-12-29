@@ -1,4 +1,4 @@
-use altair_core::{BadgeKind, CatalogApp, InstalledApp, QueueTask, QueueTaskKind, QueueTaskStatus};
+use altair_core::{CatalogApp, InstalledApp, QueueTask, QueueTaskKind, QueueTaskStatus};
 use gpui_kit::assets::IconName;
 use gpui_kit::base::InteractiveElementExt as _;
 use gpui_kit::component::animation::{EffectTransition, ease_out_cubic};
@@ -1021,8 +1021,10 @@ pub fn share_link_button(
         })
 }
 
-/// Renders an app catalog card with checkbox selection, favorite star, dynamic icon-only
-/// smart Share Link button, primary action button, badges, and version.
+/// Renders an app catalog card in the Adam Store reference layout: icon at the
+/// left, title and a fully-visible two-line summary beside it, and a bottom row
+/// with neutral category/version metadata at the left and an Install pill at
+/// the right. There is deliberately no batch-selection checkbox on the card.
 #[allow(clippy::too_many_arguments)]
 pub fn render_app_card_with_selection(
     id_prefix: &str,
@@ -1041,56 +1043,58 @@ pub fn render_app_card_with_selection(
     on_open_detail: impl Fn(&mut Window, &mut App) + 'static,
     on_action: impl Fn(CardAction, &mut Window, &mut App) + 'static,
 ) -> Stateful<Div> {
-    let selection = Some((selected, on_toggle_select));
+    // Batch selection is no longer surfaced on cards (Adam Store design);
+    // keep the parameters so existing call sites stay unchanged.
+    let _ = selected;
+    let _ = on_toggle_select;
     let primary = cx.theme().primary;
-    let accent = cx.theme().accent;
-    let success = cx.theme().success;
     let muted_fg = cx.theme().muted_foreground;
-    let is_selected = selection.as_ref().is_some_and(|(s, _)| *s);
-    let surface = if is_selected {
-        cx.theme().secondary
-    } else {
-        cx.theme().popover
-    };
-    let elevated = cx.theme().secondary;
-    let border = if is_selected {
-        primary.opacity(0.65)
-    } else {
-        cx.theme().border
-    };
+    // Sidebar, header and cards share one surface colour; text stays neutral.
+    let surface = cx.theme().popover;
+    let border = cx.theme().border;
 
     let has_update = installed.is_some_and(|i| i.has_pending_update());
     let is_installed = installed.is_some();
 
-    let (btn_label, action_kind, is_primary, is_success) = if has_update {
-        ("Update", CardAction::Update, true, false)
+    let (btn_label, action_kind, is_success) = if has_update {
+        ("Update", CardAction::Update, false)
     } else if is_installed {
-        ("Installed", CardAction::OpenDetail, false, true)
+        ("Installed", CardAction::OpenDetail, true)
     } else {
-        ("Get", CardAction::Install, true, false)
+        ("Install", CardAction::Install, false)
     };
 
-    let pad = if compact { 12.0 } else { 16.0 };
-    let slug_for_chk = app.slug.clone();
+    let pad = if compact { 14.0 } else { 18.0 };
+    let meta = {
+        let category = app
+            .categories
+            .first()
+            .map(|c| {
+                let mut chars = c.chars();
+                match chars.next() {
+                    Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                    None => String::new(),
+                }
+            })
+            .filter(|c| !c.is_empty())
+            .unwrap_or_else(|| app.publisher.clone());
+        if app.version.is_empty() {
+            category
+        } else {
+            format!("{category}  ·  v{}", app.version)
+        }
+    };
 
     div()
         .id(SharedString::from(format!("{id_prefix}-card-{}", app.slug)))
         .p(px(pad))
-        .rounded(px(12.0))
+        .rounded(px(16.0))
         .bg(surface)
         .border_1()
         .border_color(border)
         .cursor_pointer()
-        .hover(move |s| {
-            s.bg(elevated)
-                .border_color(primary.opacity(0.58))
-                .shadow_md()
-        })
-        .active(move |s| {
-            s.bg(elevated.opacity(0.92))
-                .border_color(primary.opacity(0.82))
-                .shadow_sm()
-        })
+        .hover(move |s| s.border_color(primary.opacity(0.45)).shadow_md())
+        .active(move |s| s.border_color(primary.opacity(0.65)).shadow_sm())
         .tooltip({
             let nm = app.name.clone();
             move |window, cx| Tooltip::new(format!("Open {nm} details")).build(window, cx)
@@ -1103,63 +1107,82 @@ pub fn render_app_card_with_selection(
                     h_flex()
                         .gap_3()
                         .items_start()
-                        .when_some(selection, |this, (checked, on_toggle)| {
-                            this.child(
-                                Button::new(SharedString::from(format!(
-                                    "{id_prefix}-chk-{slug_for_chk}"
-                                )))
-                                .ghost()
-                                .xsmall()
-                                .icon(if checked {
-                                    IconName::Check
-                                } else {
-                                    IconName::Square
-                                })
-                                .tooltip(if checked {
-                                    "Deselect from batch selection"
-                                } else {
-                                    "Select for batch install or pack creation"
-                                })
-                                .on_click(
-                                    move |_, window, cx| {
-                                        cx.stop_propagation();
-                                        on_toggle(window, cx);
-                                    },
-                                ),
-                            )
-                        })
                         .child(app_squircle_icon_with_cache(
                             app,
                             cached_icon,
-                            if compact { 40.0 } else { 48.0 },
+                            if compact { 48.0 } else { 56.0 },
                         ))
                         .child(
                             v_flex()
                                 .flex_1()
                                 .min_w_0()
-                                .gap_0p5()
+                                .gap_1()
+                                .child(
+                                    h_flex()
+                                        .gap_1()
+                                        .items_start()
+                                        .child(
+                                            div()
+                                                .flex_1()
+                                                .min_w_0()
+                                                .text_base()
+                                                .line_height(relative(1.25))
+                                                .font_semibold()
+                                                .text_color(cx.theme().foreground)
+                                                .truncate()
+                                                .child(app.name.clone()),
+                                        )
+                                        .child(favorite_star_button(
+                                            format!("{id_prefix}-fav-{}", app.slug),
+                                            favorited,
+                                            cx,
+                                            on_toggle_favorite,
+                                        )),
+                                )
+                                // Two full description lines: explicit 20px
+                                // line-height with a 42px box, so the second
+                                // line (incl. descenders) is never half-clipped
+                                // the way the old 32px box clipped it.
                                 .child(
                                     div()
                                         .text_sm()
-                                        .font_semibold()
-                                        .text_color(cx.theme().foreground)
-                                        .truncate()
-                                        .child(app.name.clone()),
-                                )
-                                .child(
-                                    div()
-                                        .text_xs()
+                                        .line_height(relative(1.43))
                                         .text_color(muted_fg)
-                                        .truncate()
-                                        .child(app.publisher.clone()),
+                                        .overflow_hidden()
+                                        .h(px(42.0))
+                                        .child(app.summary.clone()),
                                 ),
+                        ),
+                )
+                .when_some(active_task, |this, task| {
+                    this.child(
+                        Progress::new(SharedString::from(format!("{id_prefix}-prog-{}", app.slug)))
+                            .loading(task.progress <= 0.5)
+                            .value(task.progress),
+                    )
+                })
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .items_center()
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .text_xs()
+                                .line_height(relative(1.34))
+                                .text_color(muted_fg)
+                                .truncate()
+                                .child(meta),
                         )
-                        .child(favorite_star_button(
-                            format!("{id_prefix}-fav-{}", app.slug),
-                            favorited,
-                            cx,
-                            on_toggle_favorite,
-                        ))
+                        .when_some(altair_core::build_smart_share_url(app), |r, url| {
+                            r.child(share_link_button(
+                                format!("{id_prefix}-share-{}", app.slug),
+                                url,
+                                share_tooltip.to_string(),
+                                on_share,
+                            ))
+                        })
                         .child(if let Some(task) = active_task {
                             active_task_pill(task, cx).into_any_element()
                         } else {
@@ -1174,9 +1197,7 @@ pub fn render_app_card_with_selection(
                                 CardAction::Install => "Queue silent install for this app",
                                 CardAction::OpenDetail => "View details, launch, or manage options",
                             });
-                            let btn = if is_primary {
-                                btn.primary()
-                            } else if is_success {
+                            let btn = if is_success {
                                 btn.success().outline()
                             } else {
                                 btn.outline()
@@ -1187,60 +1208,6 @@ pub fn render_app_card_with_selection(
                             })
                             .into_any_element()
                         }),
-                )
-                .child(
-                    div()
-                        .text_xs()
-                        .text_color(muted_fg)
-                        .overflow_hidden()
-                        .h(px(32.0))
-                        .child(app.summary.clone()),
-                )
-                .when_some(active_task, |this, task| {
-                    this.child(
-                        Progress::new(SharedString::from(format!("{id_prefix}-prog-{}", app.slug)))
-                            .loading(task.progress <= 0.5)
-                            .value(task.progress),
-                    )
-                })
-                .child(
-                    h_flex()
-                        .gap_1p5()
-                        .overflow_hidden()
-                        .h(px(22.0))
-                        .items_center()
-                        .when(app.has_badge(BadgeKind::Foss), |this| {
-                            this.child(badge_pill("FOSS", success, success.opacity(0.14)))
-                        })
-                        .when(app.sources.portable_available, |this| {
-                            this.child(badge_pill("Portable", accent, accent.opacity(0.14)))
-                        })
-                        .when(app.sources.winget.is_some(), |this| {
-                            this.child(badge_pill("WinGet", muted_fg, elevated))
-                        })
-                        .child(
-                            h_flex()
-                                .ml_auto()
-                                .gap_1()
-                                .items_center()
-                                .flex_shrink_0()
-                                .when(!app.version.is_empty(), |r| {
-                                    r.child(
-                                        div()
-                                            .text_xs()
-                                            .text_color(muted_fg)
-                                            .child(format!("v{}", app.version)),
-                                    )
-                                })
-                                .when_some(altair_core::build_smart_share_url(app), |r, url| {
-                                    r.child(share_link_button(
-                                        format!("{id_prefix}-share-{}", app.slug),
-                                        url,
-                                        share_tooltip.to_string(),
-                                        on_share,
-                                    ))
-                                }),
-                        ),
                 ),
         )
 }
