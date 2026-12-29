@@ -2,7 +2,8 @@ use super::*;
 
 impl AltairApp {
     pub(super) fn render_sidebar(&self, cx: &mut Context<Self>) -> AnyElement {
-        let collapsed = self.state.sidebar_collapsed;
+        // Adam Store: permanent Muse-desktop-style icon rail (no expanded state).
+        let collapsed = true;
         let view = cx.entity();
         let update_count = self.state.actionable_updates_count();
         let dup_count = self.state.duplicate_groups.len();
@@ -134,48 +135,16 @@ impl AltairApp {
             .w(px(220.0))
             .collapsed(collapsed)
             .collapsible(true)
-            .header(SidebarHeader::new().child(if collapsed {
-                h_flex()
-                    .w_full()
-                    .justify_center()
-                    .items_center()
-                    .child(
-                        SidebarToggleButton::new()
-                            .collapsed(true)
-                            .accessibility_label("Expand sidebar")
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.toggle_sidebar(cx);
-                            })),
-                    )
-                    .into_any_element()
-            } else {
-                h_flex()
-                    .w_full()
-                    .justify_between()
-                    .items_center()
-                    .child(
-                        h_flex()
-                            .gap_2()
-                            .items_center()
-                            .child(altair_logo(22.0))
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .font_bold()
-                                    .text_color(cx.theme().foreground)
-                                    .child("Altair"),
-                            ),
-                    )
-                    .child(
-                        SidebarToggleButton::new()
-                            .collapsed(false)
-                            .accessibility_label("Collapse sidebar")
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.toggle_sidebar(cx);
-                            })),
-                    )
-                    .into_any_element()
-            }))
+            .header(
+                SidebarHeader::new().child(
+                    h_flex()
+                        .w_full()
+                        .justify_center()
+                        .items_center()
+                        .py_1()
+                        .child(altair_logo(26.0)),
+                ),
+            )
             .child(
                 SidebarGroup::new(self.state.t("nav-section-store")).child(
                     AltairSidebarMenu::new()
@@ -310,7 +279,7 @@ impl AltairApp {
                                 div()
                                     .text_xs()
                                     .text_color(cx.theme().muted_foreground)
-                                    .child(concat!("Altair v", env!("CARGO_PKG_VERSION"))),
+                                    .child(concat!("Adam v", env!("CARGO_PKG_VERSION"))),
                             )
                             .when(is_debug_build(), |b| {
                                 b.child(dev_build_badge("sb-dev-badge", cx))
@@ -321,9 +290,9 @@ impl AltairApp {
                                 .ghost()
                                 .xsmall()
                                 .icon(IconName::Github)
-                                .tooltip("Open Altair App Store repository on GitHub")
+                                .tooltip("Open Adam Store repository on GitHub")
                                 .on_click(|_, _, cx| {
-                                    cx.open_url("https://github.com/dcryptoniun/AltairAppStore")
+                                    cx.open_url("https://github.com/bazidasi/adam-store")
                                 }),
                         ),
                 ),

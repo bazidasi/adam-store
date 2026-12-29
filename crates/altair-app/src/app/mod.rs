@@ -52,7 +52,6 @@ use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::sidebar::{
     Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarMenuItem,
-    SidebarToggleButton,
 };
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{
@@ -992,11 +991,7 @@ impl Render for AltairApp {
                                         let (anim_id, content) = match &self.state.screen {
                                             Screen::Discover => {
                                                 let sidebar_w =
-                                                    if self.state.settings.sidebar_collapsed {
-                                                        48.0
-                                                    } else {
-                                                        220.0
-                                                    };
+                                                    48.0;
                                                 let content_w =
                                                     (window.viewport_size().width.as_f32()
                                                         - sidebar_w
