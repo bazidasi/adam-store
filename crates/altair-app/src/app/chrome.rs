@@ -30,14 +30,14 @@ impl AltairApp {
             let about_self_update = is_about && self.state.has_ready_self_update_badge().is_some();
             let v = view.clone();
             let target_click = target.clone();
-            // Rail is 48px wide with 8px content padding, leaving a 32px
-            // item box: a 20px icon plus the default 8px item padding
-            // overflowed and clipped the glyphs. Pin explicit sizes that
-            // fit: 20px icon + 6px padding = 32px, 38px tall hit area.
+            // Keep the original default icon size (16px) untouched.
+            // Clipping is fixed by widening the rail (wrapper below)
+            // and centering the glyph: 8px padding + 16px icon + 8px
+            // padding fills the 32px item box, 38px tall hit area.
             let mut item = SidebarMenuItem::new(label)
-                .icon(Icon::new(icon).size(px(20.0)))
+                .icon(icon)
                 .h(px(38.0))
-                .p(px(6.0))
+                .p(px(8.0))
                 .flex_shrink_0()
                 .active(active)
                 .on_click(move |_, _, cx| {
@@ -157,8 +157,8 @@ impl AltairApp {
                         .ghost()
                         .w(px(32.0))
                         .h(px(38.0))
-                        .p(px(6.0))
-                        .icon(Icon::new(icon).size(px(20.0)))
+                        .p(px(8.0))
+                        .icon(icon)
                         .selected(active)
                         .tooltip(label)
                         .on_click(move |_, _, cx| {
@@ -188,8 +188,24 @@ impl AltairApp {
             None
         };
 
-        Sidebar::new("altair-sidebar")
-            .w(px(220.0))
+        // Adam Store: gpui-kit's collapsed sidebar is fixed at 48px
+        // whatever width it is given, which squeezed the items. Widen
+        // the rail to 64px with a wrapper and center the sidebar in
+        // it, so original-size icons sit fully visible with air around
+        // them instead of being resized to fit.
+        div()
+            .w(px(64.0))
+            .h_full()
+            .flex_shrink_0()
+            .flex()
+            .justify_center()
+            .bg(cx.theme().sidebar)
+            .border_r_1()
+            .border_color(cx.theme().border)
+            .child(
+                Sidebar::new("altair-sidebar")
+                    .border_color(cx.theme().sidebar)
+                    .w(px(220.0))
             .collapsed(collapsed)
             .collapsible(true)
             .header(
@@ -336,14 +352,15 @@ impl AltairApp {
                                 .ghost()
                                 .w(px(32.0))
                                 .h(px(38.0))
-                                .p(px(6.0))
-                                .icon(Icon::new(IconName::Github).size(px(20.0)))
+                                .p(px(8.0))
+                                .icon(IconName::Github)
                                 .tooltip("Open Adam Store repository on GitHub")
                                 .on_click(|_, _, cx| {
                                     cx.open_url("https://github.com/bazidasi/adam-store")
                                 }),
                         ),
                 ),
+                    ),
             )
             .into_any_element()
     }

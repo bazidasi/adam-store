@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adam Store: About, Support, and Settings are pinned at the bottom of the icon rail instead of scrolling with the main navigation.
 
 ### Fixed
-- Adam Store: rail icons were clipped half-shown; items now use explicit 20px icons with 6px padding in a 38px hit area that fits the 48px rail.
+- Adam Store: rail icons keep their original default size; the rail is widened to 64px (wrapper around gpui-kit's fixed 48px collapsed sidebar) with centered 8px item padding so icons are fully visible instead of clipped or resized.
 
 ## [0.7.1] - 2026-12-28
 
