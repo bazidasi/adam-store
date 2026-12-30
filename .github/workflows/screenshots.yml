@@ -15,12 +15,13 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
-        with:
-          toolchain: 1.100.1
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-      - name: Build
-        run: cargo build --release --locked -p altair-app
+      - name: Download latest Windows build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download build-latest --pattern "Adam-Store-windows-x64.zip" --clobber
+          Expand-Archive Adam-Store-windows-x64.zip -DestinationPath build -Force
+          Get-ChildItem -Recurse build | Select-Object FullName
       - name: Capture real screenshots
         run: |
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
@@ -41,41 +42,16 @@ jobs:
           }
           function Click($x,$y){[W]::SetCursorPos($x,$y);Start-Sleep -Milliseconds 300;[W]::mouse_event(2,0,0,0,[IntPtr]::Zero);[W]::mouse_event(4,0,0,0,[IntPtr]::Zero);Start-Sleep -Seconds 3}
           New-Item -ItemType Directory -Force shots | Out-Null
-          $p=Start-Process target/release/altair.exe -ArgumentList "altair://app/deno" -PassThru
+          $exe=(Get-ChildItem -Recurse build -Filter *.exe | Where-Object {$_.Name -notmatch "elevator|cli"} | Select-Object -First 1).FullName; Write-Host "exe $exe"; $p=Start-Process $exe -PassThru
           Start-Sleep -Seconds 25
           $p.Refresh(); Write-Host "proc $($p.Id) handle $($p.MainWindowHandle) title $($p.MainWindowTitle) exited $($p.HasExited)"
           if($p.MainWindowHandle -ne 0){[W]::ShowWindow($p.MainWindowHandle,3)|Out-Null;[W]::SetForegroundWindow($p.MainWindowHandle)|Out-Null}
           Start-Sleep -Seconds 8
           Start-Sleep -Seconds 10
-          Shot shots/00-detail
-          # deeplink lands on Browse search; open the Deno card (top-left result)
-          Click 230 490
-          Start-Sleep -Seconds 10
-          Shot shots/00b-detail
-          [System.Windows.Forms.SendKeys]::SendWait("{PGDN}")
-          Start-Sleep -Seconds 3
-          Shot shots/00-detail-scroll
-          [System.Windows.Forms.SendKeys]::SendWait("{HOME}")
-          Click 32 80
-          Shot shots/01-dashboard
-          # sidebar second icon = Browse (cards)
-          Click 32 150
-          Shot shots/02-cards
-          # search center top, type deno, enter
-          $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          Click ([int]($b.Width/2)) 28
-          [System.Windows.Forms.SendKeys]::SendWait("deno")
-          Start-Sleep -Seconds 4
-          Shot shots/03-search-deno
-          Click 230 490
-          Shot shots/04-deno
-          # open the Deno detail page and let README/screenshots load
-          Click 230 490
-          Start-Sleep -Seconds 10
-          Shot shots/05-detail
-          [System.Windows.Forms.SendKeys]::SendWait("{PGDN}")
-          Start-Sleep -Seconds 3
-          Shot shots/06-detail-scroll
+          Shot shots/00-dashboard
+          [System.Windows.Forms.SendKeys]::SendWait("^6")
+          Start-Sleep -Seconds 12
+          Shot shots/07-updates
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           Get-ChildItem shots
       - uses: actions/upload-artifact@v4
