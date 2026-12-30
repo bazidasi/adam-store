@@ -41,11 +41,18 @@ jobs:
           }
           function Click($x,$y){[W]::SetCursorPos($x,$y);Start-Sleep -Milliseconds 300;[W]::mouse_event(2,0,0,0,[IntPtr]::Zero);[W]::mouse_event(4,0,0,0,[IntPtr]::Zero);Start-Sleep -Seconds 3}
           New-Item -ItemType Directory -Force shots | Out-Null
-          $p=Start-Process target/release/altair.exe -PassThru
+          $p=Start-Process target/release/altair.exe -ArgumentList "altair://app/deno" -PassThru
           Start-Sleep -Seconds 25
           $p.Refresh(); Write-Host "proc $($p.Id) handle $($p.MainWindowHandle) title $($p.MainWindowTitle) exited $($p.HasExited)"
           if($p.MainWindowHandle -ne 0){[W]::ShowWindow($p.MainWindowHandle,3)|Out-Null;[W]::SetForegroundWindow($p.MainWindowHandle)|Out-Null}
           Start-Sleep -Seconds 8
+          Start-Sleep -Seconds 10
+          Shot shots/00-detail
+          [System.Windows.Forms.SendKeys]::SendWait("{PGDN}")
+          Start-Sleep -Seconds 3
+          Shot shots/00-detail-scroll
+          [System.Windows.Forms.SendKeys]::SendWait("{HOME}")
+          Click 32 80
           Shot shots/01-dashboard
           # sidebar second icon = Browse (cards)
           Click 32 150
