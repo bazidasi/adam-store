@@ -9,20 +9,6 @@ use std::path::Path;
 const BUILTIN_THEMES: &[&str] = &[
     include_str!("../../../assets/themes/adam-dark.toml"),
     include_str!("../../../assets/themes/adam-light.toml"),
-    include_str!("../../../assets/themes/altair-midnight.toml"),
-    include_str!("../../../assets/themes/fluent-mica-dark.toml"),
-    include_str!("../../../assets/themes/fluent-mica-light.toml"),
-    include_str!("../../../assets/themes/glass.toml"),
-    include_str!("../../../assets/themes/catppuccin-mocha.toml"),
-    include_str!("../../../assets/themes/tokyo-night.toml"),
-    include_str!("../../../assets/themes/nord.toml"),
-    include_str!("../../../assets/themes/milk.toml"),
-    include_str!("../../../assets/themes/chai.toml"),
-    include_str!("../../../assets/themes/coffee.toml"),
-    include_str!("../../../assets/themes/retro.toml"),
-    include_str!("../../../assets/themes/crt.toml"),
-    include_str!("../../../assets/themes/cyberpunk.toml"),
-    include_str!("../../../assets/themes/hacker.toml"),
 ];
 
 /// Loads all built-in `.toml` themes plus any user-supplied `.toml` presets from `custom_dir`.
@@ -252,7 +238,7 @@ mod tests {
     #[test]
     fn builtin_themes_parse_with_valid_hex_colors() {
         let themes = load_all_themes(Path::new("__nonexistent__"));
-        assert_eq!(themes.len(), 14);
+        assert_eq!(themes.len(), 2);
         for theme in &themes {
             let c = &theme.colors;
             for hex in [
@@ -290,35 +276,35 @@ mod tests {
         std::fs::create_dir_all(&themes_dir).unwrap();
 
         let presets = load_all_themes(&themes_dir);
-        let glass = find_theme(&presets, "Glass");
+        let glass = find_theme(&presets, "Adam Dark");
         let forked = glass.fork_to_local_custom();
         assert!(is_custom_local_theme(&forked.name));
-        assert_eq!(forked.base_theme.as_deref(), Some("Glass"));
+        assert_eq!(forked.base_theme.as_deref(), Some("Adam Dark"));
         forked.save_atomic(&local_path).unwrap();
 
         // A preset file in themes_dir named "Custom" must be ignored.
         let reserved_path = themes_dir.join("custom.toml");
         forked.save_atomic(&reserved_path).unwrap();
-        assert_eq!(load_all_themes(&themes_dir).len(), 14);
+        assert_eq!(load_all_themes(&themes_dir).len(), 2);
 
         let with_local = load_all_themes_with_local(&themes_dir, &local_path);
-        assert_eq!(with_local.len(), 15);
+        assert_eq!(with_local.len(), 3);
         assert_eq!(
             find_theme(&with_local, CUSTOM_LOCAL_THEME_NAME)
                 .base_theme
                 .as_deref(),
-            Some("Glass")
+            Some("Adam Dark")
         );
 
         let exported = forked.with_exported_overrides(
             "My Glass",
             BackdropMode::Solid,
-            Some(("#10B981", "#090D16")),
+            Some(("#F97316", "#141414")),
         );
         assert_eq!(exported.name, "My Glass");
         assert_eq!(exported.backdrop, BackdropMode::Solid);
         assert!(exported.base_theme.is_none());
-        assert_eq!(exported.colors.primary, "#10B981");
+        assert_eq!(exported.colors.primary, "#F97316");
 
         let _ = std::fs::remove_dir_all(&base_dir);
     }

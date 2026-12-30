@@ -27,7 +27,7 @@ pub(super) fn render_footprint_drawer(
 
     let install_color = cx.theme().primary;
     let data_color = Hsla::from(rgb(0x63_66_F1));
-    let cache_color = Hsla::from(rgb(0xD9_77_06));
+    let cache_color = Hsla::from(rgb(0xEA_58_0C));
 
     let v_close = view.clone();
     let v_rescan = view.clone();

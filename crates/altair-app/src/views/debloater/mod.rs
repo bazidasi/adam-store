@@ -21,12 +21,12 @@ use gpui_kit::*;
 pub(super) fn risk_colors(risk: RiskLevel, cx: &App) -> (Hsla, Hsla) {
     match risk {
         RiskLevel::Safe => (
-            rgb(0x16_A3_4A).into(),
-            Hsla::from(rgb(0x16_A3_4A)).opacity(0.14),
+            rgb(0x73_73_73).into(),
+            Hsla::from(rgb(0x73_73_73)).opacity(0.14),
         ),
         RiskLevel::Moderate => (
-            rgb(0xD9_77_06).into(),
-            Hsla::from(rgb(0xD9_77_06)).opacity(0.14),
+            rgb(0xEA_58_0C).into(),
+            Hsla::from(rgb(0xEA_58_0C)).opacity(0.14),
         ),
         RiskLevel::Advanced => (cx.theme().danger, cx.theme().danger.opacity(0.14)),
     }
@@ -149,11 +149,11 @@ pub fn render_debloater(app_root: &AltairApp, view: Entity<AltairApp>, cx: &App)
                     .gap_2()
                     .p_2p5()
                     .rounded(px(10.0))
-                    .bg(Hsla::from(rgb(0xD9_77_06)).opacity(0.12))
+                    .bg(Hsla::from(rgb(0xEA_58_0C)).opacity(0.12))
                     .border_1()
-                    .border_color(Hsla::from(rgb(0xD9_77_06)).opacity(0.35))
+                    .border_color(Hsla::from(rgb(0xEA_58_0C)).opacity(0.35))
                     .items_center()
-                    .child(Icon::new(IconName::TriangleAlert).small().text_color(rgb(0xD9_77_06)))
+                    .child(Icon::new(IconName::TriangleAlert).small().text_color(rgb(0xEA_58_0C)))
                     .child(
                         div()
                             .text_xs()
@@ -345,14 +345,14 @@ pub fn render_debloater(app_root: &AltairApp, view: Entity<AltairApp>, cx: &App)
                     )
                     .child(badge_pill(
                         &format!("{user_tweak_count} user"),
-                        rgb(0x16_A3_4A).into(),
-                        Hsla::from(rgb(0x16_A3_4A)).opacity(0.14),
+                        rgb(0x73_73_73).into(),
+                        Hsla::from(rgb(0x73_73_73)).opacity(0.14),
                     ))
                     .when(admin_tweak_count > 0, |this| {
                         this.child(badge_pill(
                             &format!("{admin_tweak_count} admin"),
-                            rgb(0xD9_77_06).into(),
-                            Hsla::from(rgb(0xD9_77_06)).opacity(0.14),
+                            rgb(0xEA_58_0C).into(),
+                            Hsla::from(rgb(0xEA_58_0C)).opacity(0.14),
                         ))
                     })
                     .when(app_count > 0, |this| {

@@ -2,9 +2,7 @@ name = "Adam Light"
 mode = "light"
 backdrop = "mica"
 
-# Adam Store signature light palette: sidebar, header and app cards
-# share one surface color; text is fully neutral gray. Deep
-# firuzeh primary for AA contrast, lapis accent.
+# Adam Store: neutral surfaces and text, one orange accent (logo).
 [colors]
 background = "#F5F5F5EB"
 surface = "#FFFFFFD9"
@@ -12,10 +10,10 @@ surface_elevated = "#FFFFFFF2"
 border = "#00000014"
 foreground = "#171717"
 muted_foreground = "#525252"
-primary = "#0F766E"
+primary = "#EA580C"
 primary_foreground = "#FFFFFF"
-accent = "#2F4FB2"
+accent = "#EA580C"
 accent_foreground = "#FFFFFF"
-success = "#15803D"
-warning = "#B45309"
-danger = "#B91C1C"
+success = "#525252"
+warning = "#C2410C"
+danger = "#C2410C"

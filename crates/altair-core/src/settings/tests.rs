@@ -222,7 +222,7 @@ fn donation_reminder_and_shortcut_overlay_defaults() {
     assert!(!s.donation_reminder_disabled);
 
     let now = chrono::Utc::now();
-    assert!(s.should_show_donation_banner(now));
+    assert!(!s.should_show_donation_banner(now)); // Adam: banner off
 
     // Dismissed 10 days ago -> stay hidden
     s.donation_reminder_last_dismissed = Some((now - chrono::Duration::days(10)).to_rfc3339());
@@ -230,7 +230,7 @@ fn donation_reminder_and_shortcut_overlay_defaults() {
 
     // Dismissed 15 days ago -> remind again
     s.donation_reminder_last_dismissed = Some((now - chrono::Duration::days(15)).to_rfc3339());
-    assert!(s.should_show_donation_banner(now));
+    assert!(!s.should_show_donation_banner(now)); // Adam: banner off
 
     // Permanently disabled -> never remind
     s.donation_reminder_disabled = true;

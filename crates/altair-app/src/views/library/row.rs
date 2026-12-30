@@ -647,7 +647,7 @@ pub(super) fn render_library_row(props: LibraryRowProps<'_>, cx: &App) -> impl I
                                 .filter(|fp| fp.has_large_cache())
                                 .map(|fp| fp.cache_bytes),
                             |row, cb| {
-                                let amber = Hsla::from(rgb(0xD9_77_06));
+                                let amber = Hsla::from(rgb(0xEA_58_0C));
                                 row.child(badge_pill(
                                     &format!("{} cache", altair_core::format_bytes(cb)),
                                     amber,

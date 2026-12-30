@@ -112,12 +112,12 @@ pub(super) fn render_tweaks_tab(
 
             let (state_fg, state_bg): (Hsla, Hsla) = match &t.state {
                 TweakState::Applied => (
-                    rgb(0x16_A3_4A).into(),
-                    Hsla::from(rgb(0x16_A3_4A)).opacity(0.14),
+                    rgb(0x73_73_73).into(),
+                    Hsla::from(rgb(0x73_73_73)).opacity(0.14),
                 ),
                 TweakState::Partial => (
-                    rgb(0xD9_77_06).into(),
-                    Hsla::from(rgb(0xD9_77_06)).opacity(0.14),
+                    rgb(0xEA_58_0C).into(),
+                    Hsla::from(rgb(0xEA_58_0C)).opacity(0.14),
                 ),
                 TweakState::ManagedByPolicy => (cx.theme().danger, cx.theme().danger.opacity(0.14)),
                 _ => (cx.theme().muted_foreground, cx.theme().secondary),
@@ -201,12 +201,12 @@ pub(super) fn render_tweaks_tab(
                                                 .child(
                                                     Icon::new(IconName::TriangleAlert)
                                                         .xsmall()
-                                                        .text_color(rgb(0xD9_77_06)),
+                                                        .text_color(rgb(0xEA_58_0C)),
                                                 )
                                                 .child(
                                                     div()
                                                         .text_xs()
-                                                        .text_color(rgb(0xD9_77_06))
+                                                        .text_color(rgb(0xEA_58_0C))
                                                         .child(w.label()),
                                                 )
                                         }),

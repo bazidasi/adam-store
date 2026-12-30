@@ -178,10 +178,10 @@ pub fn render_about(state: &AltairState, view: Entity<AltairApp>, cx: &App) -> A
                 ),
         );
 
-    let bmc_bg = rgb(0xFFDD00);
-    let bmc_hover = rgb(0xFFE84D);
-    let bmc_border = rgb(0xEAB308);
-    let bmc_ink = rgb(0x111827);
+    let bmc_bg = rgb(0xF97316);
+    let bmc_hover = rgb(0xFB923C);
+    let bmc_border = rgb(0xEA580C);
+    let bmc_ink = rgb(0x171717);
 
     let body = v_flex()
         .gap_4()

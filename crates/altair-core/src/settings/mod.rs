@@ -591,6 +591,11 @@ impl AltairSettings {
     /// Returns `true` when the polite solo-dev donation banner should be shown
     /// (reminders enabled and either never dismissed or `>= 15` days since last dismiss).
     pub fn should_show_donation_banner(&self, now: chrono::DateTime<chrono::Utc>) -> bool {
+        // Adam Store: no donation banner cluttering every page; Support page keeps the link.
+        let _ = now;
+        if true {
+            return false;
+        }
         if self.donation_reminder_disabled {
             return false;
         }

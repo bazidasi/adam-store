@@ -110,7 +110,7 @@ pub(super) fn render_receipts_tab(state: &AltairState, view: Entity<AltairApp>, 
                                                 )
                                                 .child({
                                                     let badge_col = if r.failed_count > 0 {
-                                                        Hsla::from(rgb(0xD9_77_06))
+                                                        Hsla::from(rgb(0xEA_58_0C))
                                                     } else {
                                                         cx.theme().success
                                                     };

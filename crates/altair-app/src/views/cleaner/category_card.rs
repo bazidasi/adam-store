@@ -12,20 +12,20 @@ pub(super) fn badge_colors(badge: CleanerBadge, cx: &App) -> (Hsla, Hsla) {
     match badge {
         CleanerBadge::Recommended => (cx.theme().primary, cx.theme().primary.opacity(0.14)),
         CleanerBadge::SafeToClean => (
-            rgb(0x16_A3_4A).into(),
-            Hsla::from(rgb(0x16_A3_4A)).opacity(0.14),
+            rgb(0x73_73_73).into(),
+            Hsla::from(rgb(0x73_73_73)).opacity(0.14),
         ),
         CleanerBadge::ReviewFirst => (
-            rgb(0xD9_77_06).into(),
-            Hsla::from(rgb(0xD9_77_06)).opacity(0.14),
+            rgb(0xEA_58_0C).into(),
+            Hsla::from(rgb(0xEA_58_0C)).opacity(0.14),
         ),
         CleanerBadge::OptIn => (cx.theme().accent, cx.theme().accent.opacity(0.14)),
         CleanerBadge::AdminRequired | CleanerBadge::PartialAdmin => {
             (cx.theme().danger, cx.theme().danger.opacity(0.12))
         }
         CleanerBadge::RunningSkipped => (
-            rgb(0xD9_77_06).into(),
-            Hsla::from(rgb(0xD9_77_06)).opacity(0.16),
+            rgb(0xEA_58_0C).into(),
+            Hsla::from(rgb(0xEA_58_0C)).opacity(0.16),
         ),
     }
 }

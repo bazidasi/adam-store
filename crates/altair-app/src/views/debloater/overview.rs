@@ -39,9 +39,9 @@ pub(super) fn render_overview(app_root: &AltairApp, view: Entity<AltairApp>, cx:
 
     let sum = &scan.summary;
     let score_color: Hsla = if sum.cleanliness_score >= 80 {
-        rgb(0x16_A3_4A).into()
+        rgb(0x73_73_73).into()
     } else if sum.cleanliness_score >= 50 {
-        rgb(0xD9_77_06).into()
+        rgb(0xEA_58_0C).into()
     } else {
         cx.theme().primary
     };
@@ -110,9 +110,9 @@ pub(super) fn render_overview(app_root: &AltairApp, view: Entity<AltairApp>, cx:
             sum.bloat_candidates_installed.to_string(),
             "Removable promo apps".into(),
             if sum.bloat_candidates_installed == 0 {
-                rgb(0x16_A3_4A).into()
+                rgb(0x73_73_73).into()
             } else {
-                rgb(0xD9_77_06).into()
+                rgb(0xEA_58_0C).into()
             },
         ));
 
@@ -127,14 +127,14 @@ pub(super) fn render_overview(app_root: &AltairApp, view: Entity<AltairApp>, cx:
             .gap_3()
             .p_3()
             .rounded(px(12.0))
-            .bg(Hsla::from(rgb(0xD9_77_06)).opacity(0.12))
+            .bg(Hsla::from(rgb(0xEA_58_0C)).opacity(0.12))
             .border_1()
-            .border_color(Hsla::from(rgb(0xD9_77_06)).opacity(0.4))
+            .border_color(Hsla::from(rgb(0xEA_58_0C)).opacity(0.4))
             .child(
                 h_flex()
                     .gap_2()
                     .items_center()
-                    .child(Icon::new(IconName::TriangleAlert).small().text_color(rgb(0xD9_77_06)))
+                    .child(Icon::new(IconName::TriangleAlert).small().text_color(rgb(0xEA_58_0C)))
                     .child(
                         v_flex()
                             .gap_0p5()

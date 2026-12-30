@@ -67,7 +67,7 @@ pub fn render_updates(
     let v_check = view.clone();
     let v_all = view.clone();
     let v_admin_all = view.clone();
-    let v_guards = view.clone();
+    let _v_guards = view.clone();
     let v_set = view.clone();
     let v_skip_self = view.clone();
     let v_manage_exclusions = view.clone();
@@ -481,19 +481,6 @@ pub fn render_updates(
                                         ),
                                 )
                                 .child(
-                                    Button::new("upd-recheck-guards")
-                                        .outline()
-                                        .xsmall()
-                                        .icon(IconName::ShieldCheck)
-                                        .label("Re-check Guards")
-                                        .tooltip("Re-evaluate battery, network, fullscreen, and process guards")
-                                        .on_click(move |_, _, cx| {
-                                            v_guards.update(cx, |app, cx| {
-                                                app.recheck_guards_and_processes(cx);
-                                            });
-                                        }),
-                                )
-                                .child(
                                     Button::new("upd-open-settings")
                                         .outline()
                                         .xsmall()
@@ -511,7 +498,7 @@ pub fn render_updates(
                 ),
         )
         // Lighter Provider & Scope Filter Strip (shows active / non-zero / failed providers)
-        .when(!all_updates.is_empty() || state.update_provider_filter.is_some() || state.settings.enable_github_releases, |this| {
+        .when(!all_updates.is_empty() || state.update_provider_filter.is_some(), |this| { // Adam: no filter strip when nothing to update
             let v_all_prov = view.clone();
             let v_gh_all = view.clone();
             let all_active = state.update_provider_filter.is_none()
@@ -860,7 +847,7 @@ pub fn render_updates(
     };
 
     // First-run Update-Policy Clarity Notice (P1-B)
-    let policy_notice_card: Option<AnyElement> = if show_policy_notice {
+    let policy_notice_card: Option<AnyElement> = if false && show_policy_notice { // Adam: explainer removed, declutter
         let v_dismiss = view.clone();
         let v_open_set = view.clone();
         Some(

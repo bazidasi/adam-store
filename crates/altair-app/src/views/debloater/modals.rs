@@ -104,9 +104,9 @@ pub(super) fn render_preview_modal(
                             .gap_1()
                             .p_2()
                             .rounded(px(8.0))
-                            .bg(Hsla::from(rgb(0xD9_77_06)).opacity(0.10))
+                            .bg(Hsla::from(rgb(0xEA_58_0C)).opacity(0.10))
                             .border_1()
-                            .border_color(Hsla::from(rgb(0xD9_77_06)).opacity(0.32))
+                            .border_color(Hsla::from(rgb(0xEA_58_0C)).opacity(0.32))
                             .child(
                                 h_flex()
                                     .gap_1p5()
@@ -114,13 +114,13 @@ pub(super) fn render_preview_modal(
                                     .child(
                                         Icon::new(IconName::TriangleAlert)
                                             .xsmall()
-                                            .text_color(rgb(0xD9_77_06)),
+                                            .text_color(rgb(0xEA_58_0C)),
                                     )
                                     .child(
                                         div()
                                             .text_xs()
                                             .font_semibold()
-                                            .text_color(rgb(0xD9_77_06))
+                                            .text_color(rgb(0xEA_58_0C))
                                             .child("Compatibility / Hardware Advisories"),
                                     ),
                             )
@@ -131,8 +131,8 @@ pub(super) fn render_preview_modal(
                                     .children(plan.warnings.iter().map(|w| {
                                         badge_pill(
                                             w.label(),
-                                            rgb(0xD9_77_06).into(),
-                                            Hsla::from(rgb(0xD9_77_06)).opacity(0.14),
+                                            rgb(0xEA_58_0C).into(),
+                                            Hsla::from(rgb(0xEA_58_0C)).opacity(0.14),
                                         )
                                     })),
                             ),
@@ -172,8 +172,8 @@ pub(super) fn render_preview_modal(
                                                 .when(d.requires_admin, |this| {
                                                     this.child(badge_pill(
                                                         "Admin",
-                                                        rgb(0xD9_77_06).into(),
-                                                        Hsla::from(rgb(0xD9_77_06)).opacity(0.14),
+                                                        rgb(0xEA_58_0C).into(),
+                                                        Hsla::from(rgb(0xEA_58_0C)).opacity(0.14),
                                                     ))
                                                 }),
                                         ),
@@ -257,7 +257,7 @@ pub(super) fn render_preview_modal(
                                 h_flex()
                                     .gap_2()
                                     .items_center()
-                                    .child(Icon::new(IconName::ShieldCheck).small().text_color(rgb(0x16_A3_4A)))
+                                    .child(Icon::new(IconName::ShieldCheck).small().text_color(rgb(0x73_73_73)))
                                     .child(
                                         div()
                                             .text_xs()
@@ -367,15 +367,15 @@ pub(super) fn render_result_modal(
 
     let (status_fg, status_bg, status_icon, status_title) = if all_ok {
         (
-            Hsla::from(rgb(0x16_A3_4A)),
-            Hsla::from(rgb(0x16_A3_4A)).opacity(0.14),
+            Hsla::from(rgb(0x73_73_73)),
+            Hsla::from(rgb(0x73_73_73)).opacity(0.14),
             IconName::CircleCheck,
             "Debloat Session Complete",
         )
     } else {
         (
-            Hsla::from(rgb(0xD9_77_06)),
-            Hsla::from(rgb(0xD9_77_06)).opacity(0.14),
+            Hsla::from(rgb(0xEA_58_0C)),
+            Hsla::from(rgb(0xEA_58_0C)).opacity(0.14),
             IconName::TriangleAlert,
             "Debloat Session Completed with Warnings",
         )
@@ -445,8 +445,8 @@ pub(super) fn render_result_modal(
                         .flex_wrap()
                         .child(badge_pill(
                             &format!("{} succeeded", report.succeeded),
-                            rgb(0x16_A3_4A).into(),
-                            Hsla::from(rgb(0x16_A3_4A)).opacity(0.14),
+                            rgb(0x73_73_73).into(),
+                            Hsla::from(rgb(0x73_73_73)).opacity(0.14),
                         ))
                         .when(!report.failed.is_empty(), |this| {
                             this.child(badge_pill(
@@ -458,8 +458,8 @@ pub(super) fn render_result_modal(
                         .when(!report.verification_mismatches.is_empty(), |this| {
                             this.child(badge_pill(
                                 &format!("{} verification mismatch(es)", report.verification_mismatches.len()),
-                                rgb(0xD9_77_06).into(),
-                                Hsla::from(rgb(0xD9_77_06)).opacity(0.14),
+                                rgb(0xEA_58_0C).into(),
+                                Hsla::from(rgb(0xEA_58_0C)).opacity(0.14),
                             ))
                         })
                         .when(report.reboot_recommended, |this| {
@@ -482,7 +482,7 @@ pub(super) fn render_result_modal(
                             .p_2()
                             .rounded(px(8.0))
                             .bg(cx.theme().secondary.opacity(0.35))
-                            .child(Icon::new(IconName::ShieldCheck).xsmall().text_color(rgb(0x16_A3_4A)))
+                            .child(Icon::new(IconName::ShieldCheck).xsmall().text_color(rgb(0x73_73_73)))
                             .child(
                                 div()
                                     .text_xs()
@@ -528,14 +528,14 @@ pub(super) fn render_result_modal(
                             .gap_1()
                             .p_2()
                             .rounded(px(8.0))
-                            .bg(Hsla::from(rgb(0xD9_77_06)).opacity(0.10))
+                            .bg(Hsla::from(rgb(0xEA_58_0C)).opacity(0.10))
                             .border_1()
-                            .border_color(Hsla::from(rgb(0xD9_77_06)).opacity(0.30))
+                            .border_color(Hsla::from(rgb(0xEA_58_0C)).opacity(0.30))
                             .child(
                                 div()
                                     .text_xs()
                                     .font_semibold()
-                                    .text_color(rgb(0xD9_77_06))
+                                    .text_color(rgb(0xEA_58_0C))
                                     .child("Post-Apply Verification Mismatches"),
                             )
                             .child(

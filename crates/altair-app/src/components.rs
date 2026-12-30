@@ -772,6 +772,9 @@ impl EmptyState {
 
 /// Renders a compact pill badge (e.g., `FOSS`, `Portable`, `WinGet`).
 pub fn badge_pill(label: &str, text_color: Hsla, bg_color: Hsla) -> Div {
+    // Adam Store: badges stay neutral gray; orange is the only accent.
+    let text_color = Hsla { s: 0.0, ..text_color };
+    let bg_color = Hsla { s: 0.0, ..bg_color };
     div()
         .px_2()
         .py(px(2.0))

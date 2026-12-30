@@ -118,8 +118,8 @@ pub(super) fn render_snapshots(app_root: &AltairApp, view: Entity<AltairApp>, cx
                                 .when_some(snap.restore_point_seq, |this, seq| {
                                     this.child(badge_pill(
                                         &format!("RP #{seq}"),
-                                        rgb(0x16_A3_4A).into(),
-                                        Hsla::from(rgb(0x16_A3_4A)).opacity(0.14),
+                                        rgb(0x73_73_73).into(),
+                                        Hsla::from(rgb(0x73_73_73)).opacity(0.14),
                                     ))
                                 }),
                         )

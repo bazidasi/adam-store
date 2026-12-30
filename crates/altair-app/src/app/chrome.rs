@@ -44,7 +44,7 @@ impl AltairApp {
             let show_count = badge.filter(|&c| c > 0);
             if show_count.is_some() {
                 if is_updates {
-                    collapsed_dot = Some(rgb(0xDC_26_26).into());
+                    collapsed_dot = Some(rgb(0xEA_58_0C).into());
                 } else if is_library {
                     collapsed_dot = Some(cx.theme().warning);
                 } else if target == Screen::Queue || is_about {
@@ -86,7 +86,7 @@ impl AltairApp {
                                     .border_1()
                                     .border_color(rgba(0xFF_FF_FF_2A))
                                     .bg(if is_updates {
-                                        rgb(0xDC_26_26).into()
+                                        rgb(0xEA_58_0C).into()
                                     } else if is_library {
                                         cx.theme().warning
                                     } else if about_self_update {

@@ -46,7 +46,7 @@ pub(super) fn render_confirm_banner(
                                     .child(
                                         Icon::new(IconName::TriangleAlert)
                                             .small()
-                                            .text_color(Hsla::from(rgb(0xD9_77_06))),
+                                            .text_color(Hsla::from(rgb(0xEA_58_0C))),
                                     )
                                     .child(
                                         div()
@@ -146,7 +146,7 @@ pub(super) fn render_result_banner(
     let has_warning =
         receipt.failed_count > 0 || (receipt.deleted_files == 0 && receipt.skipped_locked > 0);
     let accent = if has_warning {
-        Hsla::from(rgb(0xD9_77_06))
+        Hsla::from(rgb(0xEA_58_0C))
     } else {
         cx.theme().success
     };
