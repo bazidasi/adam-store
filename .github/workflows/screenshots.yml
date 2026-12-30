@@ -48,6 +48,10 @@ jobs:
           Start-Sleep -Seconds 8
           Start-Sleep -Seconds 10
           Shot shots/00-detail
+          # deeplink lands on Browse search; open the Deno card (top-left result)
+          Click 230 490
+          Start-Sleep -Seconds 10
+          Shot shots/00b-detail
           [System.Windows.Forms.SendKeys]::SendWait("{PGDN}")
           Start-Sleep -Seconds 3
           Shot shots/00-detail-scroll
