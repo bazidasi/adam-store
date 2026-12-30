@@ -57,8 +57,14 @@ jobs:
           Start-Sleep -Seconds 4
           Shot shots/03-search-deno
           Click 230 490
-          Start-Sleep -Seconds 5
           Shot shots/04-deno
+          # open the Deno detail page and let README/screenshots load
+          Click 230 490
+          Start-Sleep -Seconds 10
+          Shot shots/05-detail
+          [System.Windows.Forms.SendKeys]::SendWait("{PGDN}")
+          Start-Sleep -Seconds 3
+          Shot shots/06-detail-scroll
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           Get-ChildItem shots
       - uses: actions/upload-artifact@v4

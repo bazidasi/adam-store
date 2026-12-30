@@ -172,6 +172,7 @@ impl AltairState {
             github_versions: HashMap::new(),
             loading_github_versions: None,
             detail_options_open: false,
+            detail_readme_expanded: false,
             detail_versions_show_all: false,
             selected_install_version: None,
             expanded_update_notes: HashSet::new(),

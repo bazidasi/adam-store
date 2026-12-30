@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Adam Store app detail page now follows the Microsoft Store layout: tinted gradient hero panel (large icon, title, publisher, popularity/category/license meta, summary, Open/Install + Update + share actions, three-dot menu kept), Screenshots section first with larger thumbnails, Description panel showing only the GitHub README with Show more/less, and a "Discover more" sidebar with related same-category apps. Text stays neutral and panels keep the unified surface.
+
+### Changed
 - Adam Store logo: final user-supplied vintage capital "A" on orange square, applied as the app icon (PNG + multi-size ICO) and shown in the READMEs.
 
 ### Fixed

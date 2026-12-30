@@ -452,6 +452,7 @@ pub struct AltairState {
     pub github_versions: HashMap<String, Vec<String>>,
     pub loading_github_versions: Option<String>,
     pub detail_options_open: bool,
+    pub detail_readme_expanded: bool,
     pub detail_versions_show_all: bool,
     pub selected_install_version: Option<String>,
     pub expanded_update_notes: HashSet<String>,

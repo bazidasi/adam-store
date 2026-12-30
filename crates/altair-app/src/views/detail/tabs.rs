@@ -46,6 +46,112 @@ pub(super) fn render_detail_tab_body(
         AppDetailTab::Overview => card.child(
             v_flex()
                 .gap_3()
+                .when(
+                    state.loading_screenshots.as_deref() == Some(&app.slug),
+                    |this| this.child(loading_banner("Fetching app screenshots...", cx)),
+                )
+                .when(
+                    state.settings.auto_fetch_screenshots
+                        || state.cached_screenshots.contains_key(&app.slug)
+                        || !app.media.screenshots.is_empty(),
+                    |this| {
+                        let shots: Vec<MediaSource> = state
+                            .cached_screenshots
+                            .get(&app.slug)
+                            .map(|paths| {
+                                paths
+                                    .iter()
+                                    .filter(|p| p.is_file())
+                                    .cloned()
+                                    .map(MediaSource::File)
+                                    .collect()
+                            })
+                            .filter(|v: &Vec<MediaSource>| !v.is_empty())
+                            .unwrap_or_else(|| {
+                                app.media
+                                    .screenshots
+                                    .iter()
+                                    .cloned()
+                                    .map(MediaSource::Url)
+                                    .collect()
+                            });
+                        let app_for_refresh = app.clone();
+                        let v_ref_shots = view.clone();
+                        this.when(!shots.is_empty(), |inner| {
+                            inner.child(
+                                v_flex()
+                                    .gap_2()
+                                    .pt_2()
+                                    .child(
+                                        h_flex()
+                                            .justify_between()
+                                            .items_center()
+                                            .child(
+                                                div()
+                                                    .text_lg()
+                                                    .font_semibold()
+                                                    .text_color(cx.theme().foreground)
+                                                    .child("Screenshots"),
+                                            )
+                                            .child(
+                                                Button::new("detail-refresh-shots")
+                                                    .outline()
+                                                    .xsmall()
+                                                    .icon(IconName::RefreshCw)
+                                                    .label("Refresh")
+                                                    .on_click(move |_, _, cx| {
+                                                        let a = app_for_refresh.clone();
+                                                        v_ref_shots.update(cx, |this, cx| {
+                                                            this.fetch_app_screenshots(&a, true, cx);
+                                                        });
+                                                    }),
+                                            ),
+                                    )
+                                    .child(h_flex().gap_3().flex_wrap().children(
+                                        shots.iter().enumerate().map(|(idx, src)| {
+                                            let all_shots = shots.clone();
+                                            let v_lb = view.clone();
+                                            let thumb = match src {
+                                                MediaSource::File(p) => img(p.clone()).size_full(),
+                                                MediaSource::Url(u) => img(u.clone()).size_full(),
+                                            };
+                                            let primary = cx.theme().primary;
+                                            div()
+                                                .id(SharedString::from(format!("shot-{idx}")))
+                                                .w(px(340.0))
+                                                .h(px(210.0))
+                                                .rounded(px(8.0))
+                                                .overflow_hidden()
+                                                .bg(rgba(0x0B0B_10FF))
+                                                .border_1()
+                                                .border_color(cx.theme().border)
+                                                .cursor_pointer()
+                                                .hover(move |s| {
+                                                    s.border_color(primary.opacity(0.65))
+                                                        .shadow_md()
+                                                })
+                                                .on_click(move |_, _, cx| {
+                                                    let s = all_shots.clone();
+                                                    v_lb.update(cx, |this, cx| {
+                                                        this.state.lightbox_media = Some((s, idx));
+                                                        cx.notify();
+                                                    });
+                                                })
+                                                .child(thumb)
+                                        }),
+                                    )),
+                            )
+                        })
+                    },
+                )
+                .child(
+                    div()
+                        .text_lg()
+                        .font_semibold()
+                        .text_color(cx.theme().foreground)
+                        .pt_2()
+                        .child("Description"),
+                )
                 .when(loading_readme, |this| {
                     this.child(loading_banner("Fetching README from GitHub...", cx))
                 })
@@ -89,12 +195,50 @@ pub(super) fn render_detail_tab_body(
                                                 )
                                             }),
                                     )
-                                    .child(
-                                        div()
-                                            .text_xs()
-                                            .text_color(cx.theme().foreground)
-                                            .child(readme.clone()),
-                                    ),
+                                    .child({
+                                        let expanded = state.detail_readme_expanded;
+                                        let full = readme.clone();
+                                        let shown = if expanded || full.chars().count() <= 700 {
+                                            full.clone()
+                                        } else {
+                                            format!(
+                                                "{}\u{2026}",
+                                                full.chars().take(700).collect::<String>()
+                                            )
+                                        };
+                                        let v_toggle = view.clone();
+                                        v_flex()
+                                            .gap_2()
+                                            .items_start()
+                                            .child(
+                                                div()
+                                                    .text_sm()
+                                                    .text_color(cx.theme().foreground)
+                                                    .child(shown),
+                                            )
+                                            .when(full.chars().count() > 700, |col| {
+                                                col.child(
+                                                    Button::new("detail-readme-toggle")
+                                                        .ghost()
+                                                        .small()
+                                                        .label(if expanded {
+                                                            "Show less"
+                                                        } else {
+                                                            "Show more"
+                                                        })
+                                                        .on_click(move |_, _, cx| {
+                                                            v_toggle.update(cx, |this, cx| {
+                                                                this.state
+                                                                    .detail_readme_expanded =
+                                                                    !this
+                                                                        .state
+                                                                        .detail_readme_expanded;
+                                                                cx.notify();
+                                                            });
+                                                        }),
+                                                )
+                                            })
+                                    }),
                             ),
                     )
                 })
@@ -273,104 +417,6 @@ pub(super) fn render_detail_tab_body(
                         )
                     },
                 )
-                .when(
-                    state.loading_screenshots.as_deref() == Some(&app.slug),
-                    |this| this.child(loading_banner("Fetching app screenshots...", cx)),
-                )
-                .when(
-                    state.settings.auto_fetch_screenshots
-                        || state.cached_screenshots.contains_key(&app.slug)
-                        || !app.media.screenshots.is_empty(),
-                    |this| {
-                        let shots: Vec<MediaSource> = state
-                            .cached_screenshots
-                            .get(&app.slug)
-                            .map(|paths| {
-                                paths
-                                    .iter()
-                                    .filter(|p| p.is_file())
-                                    .cloned()
-                                    .map(MediaSource::File)
-                                    .collect()
-                            })
-                            .filter(|v: &Vec<MediaSource>| !v.is_empty())
-                            .unwrap_or_else(|| {
-                                app.media
-                                    .screenshots
-                                    .iter()
-                                    .cloned()
-                                    .map(MediaSource::Url)
-                                    .collect()
-                            });
-                        let app_for_refresh = app.clone();
-                        let v_ref_shots = view.clone();
-                        this.when(!shots.is_empty(), |inner| {
-                            inner.child(
-                                v_flex()
-                                    .gap_2()
-                                    .pt_2()
-                                    .child(
-                                        h_flex()
-                                            .justify_between()
-                                            .items_center()
-                                            .child(
-                                                div()
-                                                    .text_xs()
-                                                    .font_semibold()
-                                                    .text_color(cx.theme().muted_foreground)
-                                                    .child("Screenshots (click to open lightbox preview)"),
-                                            )
-                                            .child(
-                                                Button::new("detail-refresh-shots")
-                                                    .outline()
-                                                    .xsmall()
-                                                    .icon(IconName::RefreshCw)
-                                                    .label("Refresh")
-                                                    .on_click(move |_, _, cx| {
-                                                        let a = app_for_refresh.clone();
-                                                        v_ref_shots.update(cx, |this, cx| {
-                                                            this.fetch_app_screenshots(&a, true, cx);
-                                                        });
-                                                    }),
-                                            ),
-                                    )
-                                    .child(h_flex().gap_3().flex_wrap().children(
-                                        shots.iter().enumerate().map(|(idx, src)| {
-                                            let all_shots = shots.clone();
-                                            let v_lb = view.clone();
-                                            let thumb = match src {
-                                                MediaSource::File(p) => img(p.clone()).size_full(),
-                                                MediaSource::Url(u) => img(u.clone()).size_full(),
-                                            };
-                                            let primary = cx.theme().primary;
-                                            div()
-                                                .id(SharedString::from(format!("shot-{idx}")))
-                                                .w(px(240.0))
-                                                .h(px(148.0))
-                                                .rounded(px(8.0))
-                                                .overflow_hidden()
-                                                .bg(rgba(0x0B0B_10FF))
-                                                .border_1()
-                                                .border_color(cx.theme().border)
-                                                .cursor_pointer()
-                                                .hover(move |s| {
-                                                    s.border_color(primary.opacity(0.65))
-                                                        .shadow_md()
-                                                })
-                                                .on_click(move |_, _, cx| {
-                                                    let s = all_shots.clone();
-                                                    v_lb.update(cx, |this, cx| {
-                                                        this.state.lightbox_media = Some((s, idx));
-                                                        cx.notify();
-                                                    });
-                                                })
-                                                .child(thumb)
-                                        }),
-                                    )),
-                            )
-                        })
-                    },
-                ),
         ),
         AppDetailTab::WhatsNew => {
             if let Some(rel) = state.release_notes.get(&app.slug) {

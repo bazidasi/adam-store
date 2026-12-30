@@ -94,6 +94,7 @@ impl AltairApp {
                 self.fetch_app_media_overview(&app, false, want_shots, cx);
             }
         }
+        self.state.detail_readme_expanded = false;
         self.navigate(Screen::AppDetail(slug.to_string()), cx);
     }
 
