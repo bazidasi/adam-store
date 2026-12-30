@@ -52,7 +52,7 @@ jobs:
           Click 32 235
           Start-Sleep -Seconds 12
           Shot shots/07-updates
-          Click 140 255
+          Click 115 255
           Start-Sleep -Seconds 2
           Shot shots/08-filter-menu
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
@@ -69,4 +69,4 @@ jobs:
           gh release delete screenshots-latest --yes --cleanup-tag 2>$null
           gh release create screenshots-latest adam-store-real-screenshots.zip --prerelease --title "Adam Store real screenshots" --notes "Real screenshots captured on GitHub Actions Windows runner from $env:GITHUB_SHA"
 
-# filter dropdown open menu 3e2de54
+# filter dropdown open menu retry
