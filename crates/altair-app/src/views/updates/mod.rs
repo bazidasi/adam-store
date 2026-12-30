@@ -847,7 +847,8 @@ pub fn render_updates(
     };
 
     // First-run Update-Policy Clarity Notice (P1-B)
-    let policy_notice_card: Option<AnyElement> = if false && show_policy_notice { // Adam: explainer removed, declutter
+    let policy_notice_card: Option<AnyElement> = if false && show_policy_notice {
+        // Adam: explainer removed, declutter
         let v_dismiss = view.clone();
         let v_open_set = view.clone();
         Some(
