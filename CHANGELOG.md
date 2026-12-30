@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Adam Store Updates page: the provider/scope filter pills row is now a single "Filter" dropdown menu (All, Desktop & Store, Dev Tools, and each provider incl. GitHub Releases, with counts and a check on the active filter), keeping the page decluttered in neutral + orange.
+
+### Changed
 - Adam Store app detail page now follows the Microsoft Store layout: tinted gradient hero panel (large icon, title, publisher, popularity/category/license meta, summary, Open/Install + Update + share actions, three-dot menu kept), Screenshots section first with larger thumbnails, Description panel showing only the GitHub README with Show more/less, and a "Discover more" sidebar with related same-category apps. Text stays neutral and panels keep the unified surface.
 
 ### Changed

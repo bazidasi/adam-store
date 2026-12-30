@@ -1,13 +1,14 @@
 use crate::app::AltairApp;
 use crate::components::{
     EmptyState, EmptyStateTone, EmptyStateVariant, animate_pop_in, badge_pill,
-    filter_chip_with_hint, format_task_status_label, loading_banner, sticky_page,
+    format_task_status_label, loading_banner, sticky_page,
 };
 use crate::state::{AltairState, Screen, SelfUpdateStatus, SettingsTab, SourceScopeFilter};
 use altair_core::{PackageSourceKind, QueueTask, QueueTaskKind, UpdateMode};
 use altair_pm::ProviderHealthState;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::{
@@ -499,7 +500,6 @@ pub fn render_updates(
         )
         // Lighter Provider & Scope Filter Strip (shows active / non-zero / failed providers)
         .when(!all_updates.is_empty() || state.update_provider_filter.is_some(), |this| { // Adam: no filter strip when nothing to update
-            let v_all_prov = view.clone();
             let v_gh_all = view.clone();
             let all_active = state.update_provider_filter.is_none()
                 && state.update_scope_filter == SourceScopeFilter::All;
@@ -509,6 +509,62 @@ pub fn render_updates(
                 .filter(|a| a.effective_update_source() == PackageSourceKind::GitHub)
                 .count();
             let gh_filter_active = state.update_provider_filter == Some(PackageSourceKind::GitHub);
+            // Adam: filter options live in one dropdown menu, not a row of pills.
+            let scope_counts: Vec<(SourceScopeFilter, &'static str, usize, bool)> = [
+                (SourceScopeFilter::Desktop, "Desktop & Store"),
+                (SourceScopeFilter::DevTools, "Dev Tools"),
+            ]
+            .into_iter()
+            .map(|(sc, lbl)| {
+                let cnt = all_updates
+                    .iter()
+                    .filter(|a| sc.matches(a.effective_update_source()))
+                    .count();
+                (sc, lbl, cnt, state.update_scope_filter == sc)
+            })
+            .collect();
+            let provider_items: Vec<(PackageSourceKind, String, bool)> = state
+                .scan_report
+                .providers
+                .iter()
+                .filter_map(|entry| {
+                    let prov_src = entry.source;
+                    let prov_cnt = all_updates
+                        .iter()
+                        .filter(|a| a.effective_update_source() == prov_src)
+                        .count();
+                    let active = state.update_provider_filter == Some(prov_src);
+                    let is_failed = entry.update_state == ProviderHealthState::ScanFailed
+                        || entry.inventory_state == ProviderHealthState::ScanFailed;
+                    if prov_cnt == 0 && !active && !is_failed {
+                        return None;
+                    }
+                    let label = if is_failed {
+                        format!("{} ({prov_cnt}) \u{2022} Failed", prov_src.display_name())
+                    } else {
+                        format!("{} ({prov_cnt})", prov_src.display_name())
+                    };
+                    Some((prov_src, label, active))
+                })
+                .collect();
+            let current_filter_label = if let Some(prov) = state.update_provider_filter {
+                if prov == PackageSourceKind::GitHub {
+                    format!("GitHub Releases ({gh_upd_count})")
+                } else {
+                    provider_items
+                        .iter()
+                        .find(|(p, _, _)| *p == prov)
+                        .map(|(_, l, _)| l.clone())
+                        .unwrap_or_else(|| prov.display_name().to_string())
+                }
+            } else if let Some((_, lbl, cnt, _)) =
+                scope_counts.iter().find(|(_, _, _, active)| *active)
+            {
+                format!("{lbl} ({cnt})")
+            } else {
+                format!("All ({total_cnt})")
+            };
+            let v_filter_menu = view.clone();
             this.child(
                 h_flex()
                     .justify_between()
@@ -516,128 +572,100 @@ pub fn render_updates(
                     .flex_wrap()
                     .gap_2()
                     .child(
-                        h_flex()
-                            .gap_1p5()
-                            .flex_wrap()
-                            .items_center()
-                            .child(filter_chip_with_hint(
-                                "upd-prov-all",
-                                &format!("All ({total_cnt})"),
-                                all_active,
-                                None,
-                                Some("Show pending updates across all enabled providers"),
-                                cx,
-                                move |_, cx| {
-                                    v_all_prov.update(cx, |app, cx| {
-                                        app.state.update_provider_filter = None;
-                                        app.state.update_scope_filter = SourceScopeFilter::All;
-                                        cx.notify();
-                                    });
-                                },
+                        Button::new("upd-filter-menu")
+                            .outline()
+                            .small()
+                            .icon(IconName::ListFilter)
+                            .label(format!(
+                                "{} \u{00b7} {}",
+                                state.t("updates-filter-menu"),
+                                current_filter_label
                             ))
-                            .children(
-                                [
-                                    (
-                                        SourceScopeFilter::Desktop,
-                                        "Desktop & Store",
-                                        "Filter pending updates to WinGet, Store, Scoop, Chocolatey, and GitHub",
-                                    ),
-                                    (
-                                        SourceScopeFilter::DevTools,
-                                        "Dev Tools",
-                                        "Filter pending updates to global developer toolchains",
-                                    ),
-                                ]
-                                .into_iter()
-                                .map(|(sc_flt, lbl, hint)| {
-                                    let v_sc = view.clone();
-                                    filter_chip_with_hint(
-                                        &format!("upd-scope-{sc_flt:?}"),
-                                        lbl,
-                                        state.update_scope_filter == sc_flt,
-                                        None,
-                                        Some(hint),
-                                        cx,
-                                        move |_, cx| {
-                                            v_sc.update(cx, |app, cx| {
-                                                if app.state.update_scope_filter == sc_flt {
+                            .tooltip("Filter pending updates by scope or provider")
+                            .dropdown_menu(move |menu, _, _| {
+                                let mut m = menu.min_w(px(240.0)).max_h(px(380.0)).scrollable(true);
+                                {
+                                    let v = v_filter_menu.clone();
+                                    m = m.item(
+                                        PopupMenuItem::new(format!("All ({total_cnt})"))
+                                            .checked(all_active)
+                                            .on_click(move |_, _, cx| {
+                                                v.update(cx, |app, cx| {
+                                                    app.state.update_provider_filter = None;
                                                     app.state.update_scope_filter =
                                                         SourceScopeFilter::All;
-                                                } else {
-                                                    app.state.update_scope_filter = sc_flt;
-                                                    if let Some(p) = app.state.update_provider_filter
-                                                        && !sc_flt.matches(p)
-                                                    {
-                                                        app.state.update_provider_filter = None;
+                                                    cx.notify();
+                                                });
+                                            }),
+                                    );
+                                }
+                                for (sc_flt, lbl, cnt, active) in &scope_counts {
+                                    let sc_flt = *sc_flt;
+                                    let active = *active;
+                                    let v = v_filter_menu.clone();
+                                    m = m.item(
+                                        PopupMenuItem::new(format!("{lbl} ({cnt})"))
+                                            .checked(active)
+                                            .on_click(move |_, _, cx| {
+                                                v.update(cx, |app, cx| {
+                                                    if app.state.update_scope_filter == sc_flt {
+                                                        app.state.update_scope_filter =
+                                                            SourceScopeFilter::All;
+                                                    } else {
+                                                        app.state.update_scope_filter = sc_flt;
+                                                        if let Some(p) =
+                                                            app.state.update_provider_filter
+                                                            && !sc_flt.matches(p)
+                                                        {
+                                                            app.state.update_provider_filter = None;
+                                                        }
                                                     }
-                                                }
+                                                    cx.notify();
+                                                });
+                                            }),
+                                    );
+                                }
+                                if !provider_items.is_empty() {
+                                    m = m.separator();
+                                }
+                                for (prov_src, label, active) in &provider_items {
+                                    let prov_src = *prov_src;
+                                    let active = *active;
+                                    let v = v_filter_menu.clone();
+                                    m = m.item(
+                                        PopupMenuItem::new(label.clone())
+                                            .checked(active)
+                                            .on_click(move |_, _, cx| {
+                                                v.update(cx, |app, cx| {
+                                                    app.state.update_provider_filter =
+                                                        if active { None } else { Some(prov_src) };
+                                                    cx.notify();
+                                                });
+                                            }),
+                                    );
+                                }
+                                if gh_upd_count > 0 || gh_filter_active {
+                                    let v = v_filter_menu.clone();
+                                    m = m.item(
+                                        PopupMenuItem::new(format!(
+                                            "GitHub Releases ({gh_upd_count})"
+                                        ))
+                                        .icon(IconName::Github)
+                                        .checked(gh_filter_active)
+                                        .on_click(move |_, _, cx| {
+                                            v.update(cx, |app, cx| {
+                                                app.state.update_provider_filter =
+                                                    if gh_filter_active {
+                                                        None
+                                                    } else {
+                                                        Some(PackageSourceKind::GitHub)
+                                                    };
                                                 cx.notify();
                                             });
-                                        },
-                                    )
-                                }),
-                            )
-                            .children(state.scan_report.providers.iter().filter_map(|entry| {
-                                let prov_src = entry.source;
-                                let prov_cnt = all_updates
-                                    .iter()
-                                    .filter(|a| a.effective_update_source() == prov_src)
-                                    .count();
-                                let active = state.update_provider_filter == Some(prov_src);
-                                let is_failed = entry.update_state == ProviderHealthState::ScanFailed
-                                    || entry.inventory_state == ProviderHealthState::ScanFailed;
-                                if prov_cnt == 0 && !active && !is_failed {
-                                    return None;
+                                        }),
+                                    );
                                 }
-                                let chip_label = if is_failed {
-                                    format!("{} ({prov_cnt}) • Failed", prov_src.display_name())
-                                } else {
-                                    format!("{} ({prov_cnt})", prov_src.display_name())
-                                };
-                                let tip = entry.error_summary.clone().unwrap_or_else(|| {
-                                    format!(
-                                        "{}: {} (click to filter)",
-                                        entry.label,
-                                        entry.update_state.label()
-                                    )
-                                });
-                                let v_filt = view.clone();
-                                Some(filter_chip_with_hint(
-                                    &format!("upd-prov-{prov_src:?}"),
-                                    &chip_label,
-                                    active,
-                                    None,
-                                    Some(&tip),
-                                    cx,
-                                    move |_, cx| {
-                                        v_filt.update(cx, |app, cx| {
-                                            app.state.update_provider_filter =
-                                                if active { None } else { Some(prov_src) };
-                                            cx.notify();
-                                        });
-                                    },
-                                ))
-                            }))
-                            .when(gh_upd_count > 0 || gh_filter_active, |row| {
-                                let v_gh_filt = view.clone();
-                                row.child(filter_chip_with_hint(
-                                    "upd-prov-GitHub",
-                                    &format!("GitHub Releases ({gh_upd_count})"),
-                                    gh_filter_active,
-                                    Some(IconName::Github),
-                                    Some("Filter to pending updates delivered via GitHub Releases"),
-                                    cx,
-                                    move |_, cx| {
-                                        v_gh_filt.update(cx, |app, cx| {
-                                            app.state.update_provider_filter = if gh_filter_active {
-                                                None
-                                            } else {
-                                                Some(PackageSourceKind::GitHub)
-                                            };
-                                            cx.notify();
-                                        });
-                                    },
-                                ))
+                                m
                             }),
                     )
                     .when(state.settings.enable_github_releases, |row| {

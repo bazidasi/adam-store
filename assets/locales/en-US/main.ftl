@@ -68,6 +68,7 @@ updates-subtitle = Respects pinned versions, ignored packages, skipped versions,
 updates-check-now = Check Now
 updates-checking = Checking...
 updates-update-all = Update All ({ $count })
+updates-filter-menu = Filter
 
 ## Settings
 settings-title = Settings

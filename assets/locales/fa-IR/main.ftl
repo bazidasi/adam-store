@@ -63,6 +63,7 @@ updates-available-heading = { $count } به‌روزرسانی در دسترس �
 updates-check-now = بررسی کن
 updates-checking = در حال بررسی...
 updates-update-all = به‌روزرسانی همه ({ $count })
+updates-filter-menu = منوی فیلتر کردن
 
 ## Settings
 settings-title = تنظیمات
