@@ -66,4 +66,4 @@ jobs:
           gh release delete screenshots-latest --yes --cleanup-tag 2>$null
           gh release create screenshots-latest adam-store-real-screenshots.zip --prerelease --title "Adam Store real screenshots" --notes "Real screenshots captured on GitHub Actions Windows runner from $env:GITHUB_SHA"
 
-# declutter screenshots 29dad47
+# filter dropdown screenshots 3e2de54
