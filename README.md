@@ -2,7 +2,7 @@
 
 **A Windows app store for everyone, worldwide** — fork of [Altair App Store](https://github.com/dcryptoniun/AltairAppStore), a fast, native Windows app store in Rust + GPUI. Adam Store is built for global use, with a redesigned UI and many languages supported — including Persian (fa-IR) as one of the available languages. All upstream credit and the dual MIT/Apache-2.0 license are preserved. فارسی: [README.fa.md](README.fa.md)
 
-![Discover](screenshots/home.png)
+![Adam Store dashboard](screenshots/adam-dashboard.png)
 
 ---
 
@@ -40,21 +40,19 @@
 
 ## Screenshots
 
+Real screenshots of the current Adam Store build.
+
 <p align="center">
-  <img src="screenshots/home.png" alt="Altair Discover home screen showing curated Windows apps and Starter Packs" width="880" />
+  <img src="screenshots/adam-dashboard.png" alt="Adam Store dashboard with hero event card, promo cards and category pills" width="880" />
 </p>
 
-| Browse & search | Starter Packs |
+| App cards | Search |
 | :---: | :---: |
-| <img src="screenshots/browse.png" alt="Browse applications and search package sources with filters" width="430" /> | <img src="screenshots/starter-packs.png" alt="Curated Starter Packs and custom TOML bundles" width="430" /> |
+| <img src="screenshots/adam-cards.png" alt="Adam Store app cards" width="430" /> | <img src="screenshots/adam-search.png" alt="Adam Store search results for Deno" width="430" /> |
 
-| Installed Library | Updates Center |
+| App detail |  |
 | :---: | :---: |
-| <img src="screenshots/library.png" alt="Installed application Library with actions and overflow menus" width="430" /> | <img src="screenshots/updates.png" alt="Updates center with version diffs, safety badges, and source health" width="430" /> |
-
-| Startup Apps | Settings & customization |
-| :---: | :---: |
-| <img src="screenshots/startup-apps.png" alt="Windows Startup Apps manager" width="430" /> | <img src="screenshots/settings.png" alt="Altair settings, providers, themes, and backup controls" width="430" /> |
+| <img src="screenshots/adam-deno.png" alt="Adam Store Deno app detail page" width="430" /> |  |
 
 ## Major features
 

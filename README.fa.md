@@ -12,15 +12,13 @@
 اپ‌استور بومی ویندوز با Rust و GPUI، بدون Electron و بدون تله‌متری. فارسی یکی از زبان‌های پشتیبانی‌شده آن است، نه مخاطب اصلی‌اش.
 اعتبار پروژه اصلی و نویسنده‌اش محفوظ است و لایسنس دوگانه MIT/Apache-2.0 آن بدون تغییر باقی مانده است.
 
-![خانه](screenshots/home.png)
+![داشبورد ادام استور](screenshots/adam-dashboard.png)
 
-| مرور و جستجو | کتابخانه نصب‌شده‌ها |
+| کارت‌های برنامه | جستجو |
 | --- | --- |
-| ![مرور](screenshots/browse.png) | ![کتابخانه](screenshots/library.png) |
+| ![کارت‌ها](screenshots/adam-cards.png) | ![جستجو](screenshots/adam-search.png) |
 
-| مرکز به‌روزرسانی | تنظیمات |
-| --- | --- |
-| ![به‌روزرسانی](screenshots/updates.png) | ![تنظیمات](screenshots/settings.png) |
+![صفحه معرفی Deno](screenshots/adam-deno.png)
 
 ## چه چیزی در این فورک اضافه شده؟
 

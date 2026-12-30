@@ -16,11 +16,11 @@
 ### دانلود
 `Adam-Store-windows-x64.zip` را دانلود و استخراج کنید و `adam-store.exe` را اجرا کنید. فایل امضاشده نیست و SmartScreen ممکن است هشدار بدهد. صحت فایل را با `Adam-Store-windows-x64.zip.sha256` بررسی کنید.
 
-![صفحه معرفی Deno](https://raw.githubusercontent.com/bazidasi/adam-store/main/screenshots/adam-deno-detail.png)
+![صفحه معرفی Deno](https://raw.githubusercontent.com/bazidasi/adam-store/main/screenshots/adam-deno.png)
 
-![کارت‌های برنامه](https://raw.githubusercontent.com/bazidasi/adam-store/main/screenshots/adam-before-after-cards.png)
+![کارت‌های برنامه](https://raw.githubusercontent.com/bazidasi/adam-store/main/screenshots/adam-cards.png)
 
-![پالت تیره](https://raw.githubusercontent.com/bazidasi/adam-store/main/screenshots/adam-palette-unified-dark.png)
+![پالت تیره](https://raw.githubusercontent.com/bazidasi/adam-store/main/screenshots/adam-dashboard.png)
 
 ---
 
